@@ -9,6 +9,16 @@
   <main>
     <header><p class="lab">Culinary Science Lab</p><h1>Lemonade scones</h1>
       <p>How does the amount of kneading affect the dough and baked scone?</p></header>
+    <nav aria-label="Investigation activities">
+      <a href="#learn">Learn</a> <a href="#explore">Explore</a>
+      <a href="#prepare">Prepare</a> <a href="#mystery">Mystery</a>
+    </nav>
+    <section id="learn" aria-labelledby="learn-title">
+      <h2 id="learn-title">What makes a tender scone?</h2>
+      <p>Hydrated wheat proteins can form a gluten network. Working dough can strengthen that network. Starch does a different job, and chemical raising agents supply gas independently of kneading.</p>
+      <div id="quick-check"></div>
+    </section>
+    <h2 id="explore">Explore kneading</h2>
     <div class="workbench">
       <section class="station" aria-label="Kitchen bench">
         <div id="scene" aria-hidden="true"></div>
@@ -22,16 +32,27 @@
             <label><input type="radio" name="kneads" value="10"> 10</label>
             <label><input type="radio" name="kneads" value="20"> 20</label>
           </fieldset>
-          <label for="prediction">Your prediction</label>
-          <textarea id="prediction" placeholder="What do you expect to observe?"></textarea>
+          <label for="prediction">Predict the crumb texture</label>
+          <select id="prediction">
+            <option value="">Choose a prediction</option>
+            <option>Tender</option>
+            <option>Moderately firm</option>
+            <option>Tougher</option>
+          </select>
         </form>
         <p id="step-number"></p>
         <h2 id="step-title"></h2>
         <p id="step-detail"></p>
-        <div class="actions"><button id="advance"></button><button id="reset">Reset investigation</button></div>
+        <div class="actions"><button id="advance"></button><button id="reveal">Reveal model outcome</button><button id="retry-model" hidden>Try another treatment</button><button id="reset">Reset investigation</button></div>
         <p id="announcement" role="status"></p>
       </section>
     </div>
+    <section id="model" hidden aria-labelledby="model-title">
+      <h2 id="model-title">Conceptual gluten network</h2>
+      <p id="model-result"></p>
+      <svg viewBox="0 0 360 120" aria-hidden="true"><g id="network"></g></svg>
+      <p>Use this illustration to compare relative network development. Record actual height and crumb observations during the practical.</p>
+    </section>
     <details>
       <summary>Fair-test conditions</summary>
       <p>Keep the recipe, dough thickness, cutter, oven temperature and baking time the same. Use 3½ cups self-raising flour, 1 cup thickened cream and 1 cup lemonade. Shape the dough to 2.5 cm thick, use a 6 cm cutter and bake at 200 °C fan-forced for 15 minutes.</p>
@@ -39,7 +60,37 @@
     <section aria-labelledby="comparison-title">
       <h2 id="comparison-title">Trial comparison</h2>
       <p>Compare these qualitative model outcomes with observations from your practical.</p>
-      <ol id="results"></ol>
+      <table><thead><tr><th scope="col">Kneads</th><th scope="col">Prediction</th><th scope="col">Model expectation</th></tr></thead><tbody id="results"></tbody></table>
+    </section>
+    <section id="prepare" aria-labelledby="prepare-title">
+      <h2 id="prepare-title">Prepare for the practical</h2>
+      <p>In your exercise book, predict how kneading will affect height and crumb texture. Explain your prediction using gluten and wheat proteins. Confirm what counts as one knead with your teacher.</p>
+      <div id="variable-checks"></div>
+      <form id="control-check">
+        <fieldset><legend>Select at least five conditions to keep constant</legend>
+          <label><input type="checkbox" value="portion"> Dough portion mass</label>
+          <label><input type="checkbox" value="recipe"> Flour and ingredient quantities</label>
+          <label><input type="checkbox" value="thickness"> Shaping thickness</label>
+          <label><input type="checkbox" value="cutter"> Cutter size</label>
+          <label><input type="checkbox" value="oven"> Oven setting and baking time</label>
+          <label><input type="checkbox" value="method"> Height measurement method</label>
+          <label><input type="checkbox" value="different-oven"> A different oven temperature for each batch</label>
+          <label><input type="checkbox" value="different-lemonade"> A different amount of lemonade for each batch</label>
+        </fieldset>
+        <button>Check controls</button>
+        <p id="control-feedback" role="status"></p>
+      </form>
+      <h3>Practical observation sheet</h3>
+      <p>Bring your hypothesis, predictions, variables, recipe review and blank table. Use the table for observations made during the practical.</p>
+      <p>Use the same dough mass, recipe, shaping thickness, cutter, oven conditions and height measurement method for each treatment.</p>
+      <table id="observations"><thead><tr><th scope="col">Kneads</th><th scope="col">Dough</th><th scope="col">Height (mm)</th><th scope="col">Appearance</th><th scope="col">Crumb</th><th scope="col">Other factors</th></tr></thead><tbody></tbody></table>
+      <button id="print-guide">Print preparation guide</button>
+    </section>
+    <section id="mystery" aria-labelledby="mystery-title">
+      <h2 id="mystery-title">The tough scone mystery</h2>
+      <p id="case-progress" role="status"></p>
+      <div id="case-stage"></div>
+      <button id="restart-case">Restart mystery</button>
     </section>
   </main>
   <script type="module" src="/src/main.js"></script>

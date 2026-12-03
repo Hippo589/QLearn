@@ -1,10 +1,14 @@
 import './style.css';
 import { advanceTrial, outcomes, startTrial, steps } from './investigation.js';
+import { setupLearningActivities, showNetwork } from './learning.js';
 
 const find = (id) => document.getElementById(id);
 const form = find('trial');
 const advance = find('advance');
 const results = find('results');
+const prediction = find('prediction');
+const treatments = form.querySelector('fieldset');
+const records = new Map();
 
 let trial = startTrial();
 let scene;
@@ -19,27 +23,42 @@ function render() {
     ? detail + ' ' + trial.kneaded + ' of ' + trial.target + ' kneads completed.'
     : detail;
   advance.textContent = action;
-  advance.disabled = busy;
+  advance.disabled = busy || (trial.step === 0 && !prediction.value);
+  find('reveal').disabled = advance.disabled;
+  find('reveal').hidden = trial.step !== 0;
+  find('retry-model').hidden = trial.step !== 0 || find('model').hidden;
   find('reset').disabled = busy;
   const showBench = trial.step <= 1;
   find('scene').hidden = !showBench || graphicsUnavailable;
   find('visual-pending').hidden = showBench;
   find('visual-status').hidden = !showBench || !graphicsUnavailable;
-  form.querySelector('fieldset').disabled = trial.step !== 0;
-  find('prediction').readOnly = trial.step !== 0;
+  treatments.disabled = trial.step !== 0;
+  prediction.disabled = trial.step !== 0;
 }
 
-function recordTrial() {
-  const item = document.createElement('li');
-  item.textContent = trial.target + ' kneads. ' + outcomes[trial.target]
-    + (trial.prediction ? ' Prediction: ' + trial.prediction : '');
-  results.append(item);
+function renderRecords() {
+  results.replaceChildren();
+  for (const [count, guess] of [...records].sort(([first], [second]) => first - second)) {
+    const row = results.insertRow();
+    for (const value of [count + ' kneads', guess, outcomes[count]]) {
+      row.insertCell().textContent = value;
+    }
+  }
+}
+
+function recordOutcome(count, guess) {
+  records.set(count, guess);
+  renderRecords();
 }
 
 function reset(clearResults) {
   trial = startTrial();
   form.reset();
-  if (clearResults) results.replaceChildren();
+  if (clearResults) {
+    records.clear();
+    renderRecords();
+  }
+  find('model').hidden = true;
   scene?.reset();
   render();
 }
@@ -51,7 +70,7 @@ function showFallback() {
 }
 
 advance.addEventListener('click', async () => {
-  if (busy) return;
+  if (advance.disabled) return;
   if (trial.step === 10) {
     reset(false);
     find('announcement').textContent = 'Ready for the next trial.';
@@ -61,9 +80,10 @@ advance.addEventListener('click', async () => {
   const selected = new FormData(form);
   trial = advanceTrial(trial, {
     target: Number(selected.get('kneads')),
-    prediction: find('prediction').value.trim(),
+    prediction: prediction.value,
   });
-  if (trial.step === 10) recordTrial();
+  if (trial.step === 9) showNetwork(trial.target, outcomes[trial.target]);
+  if (trial.step === 10) recordOutcome(trial.target, trial.prediction);
   if (scene) {
     busy = true;
     advance.disabled = true;
@@ -90,6 +110,32 @@ find('reset').addEventListener('click', () => {
 });
 
 form.addEventListener('submit', (event) => event.preventDefault());
+
+find('reveal').addEventListener('click', () => {
+  const count = Number(new FormData(form).get('kneads'));
+  showNetwork(count, outcomes[count]);
+  recordOutcome(count, prediction.value);
+  render();
+  find('announcement').textContent = 'Model outcome revealed for ' + count + ' kneads.';
+});
+
+function clearPrediction() {
+  prediction.value = '';
+  find('model').hidden = true;
+  find('announcement').textContent = '';
+  render();
+}
+
+find('retry-model').addEventListener('click', () => {
+  clearPrediction();
+  prediction.focus();
+});
+
+treatments.addEventListener('change', () => {
+  clearPrediction();
+});
+prediction.addEventListener('change', render);
+setupLearningActivities();
 render();
 
 import('./bench.js')

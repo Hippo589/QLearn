@@ -14,7 +14,7 @@ export const steps = [
 
 export const outcomes = {
   3: 'Less gluten development. The scone may be tender and crumbly.',
-  10: 'Moderate gluten development. The scone may hold together while staying tender.',
+  10: 'Moderate gluten development. The crumb may become firmer as the dough is worked.',
   20: 'More gluten development. The scone may feel firmer or tougher.',
 };
 

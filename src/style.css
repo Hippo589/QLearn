@@ -31,3 +31,21 @@ button:disabled { opacity: .65; cursor: wait; }
   .workbench { grid-template-columns: 1fr; }
   .station { min-height: 16rem; }
 }
+
+nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+nav a { color: #31584a; font-weight: 700; }
+#explore { margin-top: 1rem; }
+select { display: block; width: 100%; margin: .25rem 0 1rem; padding: .5rem; font: inherit; }
+#quick-check button, #variable-checks button, #case-stage button { margin: .2rem .3rem .2rem 0; }
+button[aria-pressed="true"] { outline: 2px solid #b24c17; outline-offset: 1px; }
+#control-check label { display: flex; min-height: 2.6rem; }
+#model svg { width: min(100%, 28rem); background: #e8d5b9; display: block; margin-bottom: .75rem; }
+#network path { fill: none; stroke: #8e553c; stroke-width: 1.4; stroke-opacity: .65; }
+table { width: 100%; border-collapse: collapse; margin: .75rem 0; table-layout: fixed; }
+th, td { border: 1px solid #9b9181; text-align: left; padding: .4rem; overflow-wrap: anywhere; }
+#observations td { height: 2.8rem; }
+@media print {
+  :root, body, #prepare { background: white; }
+  main > :not(#prepare), #prepare button, #prepare form, #variable-checks { display: none; }
+  #prepare { border: 0; padding: 0; }
+}

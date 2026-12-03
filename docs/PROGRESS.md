@@ -34,3 +34,11 @@ Authored a stainless steel bowl in metric units and exported a 162 kB GLB with a
 - The task register still tracks production assets, liquids, hand contact and dough deformation, mixing, transfer, cutting, baking, crumb inspection, audio and visual review of every stage.
 - An educator must test the packaged build via an authorised QLearn delivery route, using a representative student device. Local HTTP hosting verifies the package structure. QLearn acceptance and production performance are unverified.
 - Later simulations are gated on acceptance of the scone vertical slice.
+
+### Original activity audit and first-slice integration
+
+- The newly designated source directory was readable but empty. Located all nine original HTML simulations in the previously supplied Culinary Science location. Read them in place, including their client-side interaction logic. No originals or private source paths were copied to the checkout.
+- Verified the scone ingredient quantities, three kneading treatments, shaping thickness, cutter, oven setting and baking duration. The source distinguishes conceptual gluten model outcomes from evidence collected in the practical.
+- Added a nine-simulation inventory and local Playwright baselines. Rebuilt the scone quick check, categorical prediction gate, direct model reveal, relative network, one sorted record per treatment, variable and control checks, printable blank observation sheet and seven evidence decisions. The public build uses project-authored text and illustrations. Exact wording, source datasets and educator acceptance remain separate from workflow coverage.
+- Chrome production-build verification passed all 15 Playwright tests with authorised originals enabled. Coverage includes the original scone mystery and all 20 questions in the cumulative challenge. Inspected rebuilt conceptual-network and print-layout captures. Source baselines are representative and do not certify complete parity.
+- Production 3D still covers bowl and flour. Liquids, mixing, kneading, shaping, baking and crumb inspection need visual implementation. Later simulations remain gated on first-slice acceptance.

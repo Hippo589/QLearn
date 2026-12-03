@@ -1,6 +1,7 @@
 # Tasks
 - [x] Local readiness audit and Git remote verification
-- [ ] Acquire original HTML sources and inventory every activity
+- [x] Locate originals 02–10 and inventory their activities and controls
+- [x] Establish opt-in local browser baselines for all nine originals
 - [x] Establish modular project, pinned dependencies and browser tests
 - [ ] Verify early QLearn packaging approach
 - [ ] Select visual references and licensed assets; register provenance
@@ -14,7 +15,8 @@
 - [ ] Crumb inspection and treatment comparison
 - [ ] Microscopic gluten model and scientific review
 - [ ] Mouse/touch interaction, keyboard alternatives, reduced motion, audio controls
-- [ ] Original activities regression and reset tests
+- [x] Restore scone prediction gate, conceptual comparison, preparation checks, printable observation sheet and seven-stage mystery
+- [ ] Verify full activity parity, including print output and end-to-end baselines for simulations 03–10
 - [ ] Offline package, performance and visual review
 - [ ] Actual QLearn acceptance test by educator
 - [ ] Reuse engine across remaining eight simulations after approval

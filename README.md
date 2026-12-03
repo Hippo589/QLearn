@@ -1,0 +1,3 @@
+# QLearn educational simulation project
+A reusable browser-based culinary science laboratory. First vertical slice: lemonade scones / gluten development. Goal: realistic interactive cooking, scientifically meaningful experiments, accessible learning activities, free development tools and QLearn-compatible delivery.
+Start with AGENTS.md and docs/MASTER_PLAN.md. This is planning scaffolding, not a functioning simulator yet. Original HTML sources must be supplied locally. Repository is public; only approved, redistributable content belongs here.

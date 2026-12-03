@@ -67,3 +67,9 @@ Authored a stainless steel bowl in metric units and exported a 162 kB GLB with a
 
 - Established rounded silhouettes, aqua glass, dark blue edges, mint closures and broad highlights as the reference for future props. The [animation asset list](ANIMATION_ASSETS.md) pairs each prop with its required motion and identifies where the existing animation needs a revised asset.
 - Rebuilt the milk bottle and exported a matching glass mixing bowl in Blender. The bowl is in both the scone simulation and the milk preview. Reviewed browser stills of the empty bowl, capped bottle and active pour. The bottle's internal milk level is an authored approximation, and the other props are tracked for restyling in the asset list.
+
+### Scone ingredient and preparation assets
+
+- Created a Blender kit with a labelled flour pouch, marked dry cup, cream carton, lemonade bottle, measuring jug, bowl scraper and 2.5 cm guide. The cup and both liquid containers drive the existing pours through named attachment points. The scraper and guide appear during transfer and shaping. The oven, tray, cutter and cuff use the shared navy and mint accents.
+- All 16 Chrome tests passed after integration. The offline stage test and full-motion recording test passed again after adjusting prop framing and flour timing. Reviewed the cup, ingredient pours and labelled containers in browser captures. The browser archive includes the new kit.
+- The asset checklist still tracks finish work on grip and tool contact, ingredient coating, food surfaces and visual review. The simulation retains its existing recipe and treatment controls.

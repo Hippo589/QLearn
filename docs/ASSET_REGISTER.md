@@ -8,6 +8,7 @@
 | [Posable anatomical right hand](https://www.innerscene.com/tools/library/3d-parts/posable-anatomical-right-hand-f6098b4f) | Innerscene, derived from MakeHuman and MPFB CC0 assets, CC0 1.0 | `public/assets/posable-hand.glb` | Original download. Blender 5.3 imported all 16 bones. The browser reorients and poses the hand for the dough press. Educator art approval is pending. |
 | [Wood Table 001](https://polyhaven.com/a/wood_table_001) | Dimitrios Savva and Rico Cilliers, CC0 1.0 | `public/assets/table-*.jpg` | 1K diffuse, OpenGL normal and roughness maps verified against the [download manifest](https://api.polyhaven.com/files/wood_table_001). Renamed for the local build and tiled across the worktop. Educator art approval is pending. |
 | Full-cream milk bottle | QLearn project original | `public/assets/milk-bottle.glb` | Rounded blue glass bottle with warm ivory `MilkVolume`, a mint `Cap` and a `PourMouth` attachment point. Regenerate with `tools/build_milk_bottle.py`. The matching authored animation is in `src/milk-pour.js`. |
+| Scone ingredient and preparation kit | QLearn project original | `public/assets/scone-ingredient-kit.glb` | Blender-authored flour pouch, dry cup, cream carton, lemonade bottle, measuring jug, scraper and 2.5 cm guide. Key openings and removable parts are named nodes. Regenerate with `tools/build_scone_ingredient_kit.py`. |
 
 The glass bowl is used in the milk preview and the scone bench. The steel and wood bowls are earlier alternatives. See the [art direction and animation asset list](ANIMATION_ASSETS.md).
 

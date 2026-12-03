@@ -110,7 +110,9 @@ test('animates a full batch and prevents overlapping actions', async ({ page }, 
   await advance.click();
   await expect(advance).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Reset investigation' })).toBeDisabled();
-  await page.screenshot({ path: info.outputPath('flour-in-motion.png') });
+  // Sample after grains are falling from the measuring cup.
+  await page.waitForTimeout(415);
+  await canvas.screenshot({ path: info.outputPath('flour-in-motion.png') });
   await expect(page.getByRole('button', { name: 'Add cream' })).toBeEnabled();
   await expect(page.getByRole('heading', { name: 'Flour', exact: true })).toBeVisible();
   for (const [action, next, frame, time] of [

@@ -10,9 +10,10 @@ export async function createBench(container, readTrial) {
   const loader = new GLTFLoader();
   const textureLoader = new THREE.TextureLoader();
   const assetPath = import.meta.env.BASE_URL + 'assets/';
-  const [bowlAsset, handAsset, worktopColour, worktopNormal, worktopRoughness] = await Promise.all([
+  const [bowlAsset, handAsset, ingredientKit, worktopColour, worktopNormal, worktopRoughness] = await Promise.all([
     loader.loadAsync(assetPath + 'glass-mixing-bowl.glb'),
     loader.loadAsync(assetPath + 'posable-hand.glb'),
+    loader.loadAsync(assetPath + 'scone-ingredient-kit.glb'),
     textureLoader.loadAsync(assetPath + 'table-colour.jpg'),
     textureLoader.loadAsync(assetPath + 'table-normal.jpg'),
     textureLoader.loadAsync(assetPath + 'table-roughness.jpg'),
@@ -107,16 +108,17 @@ export async function createBench(container, readTrial) {
   stream.frustumCulled = false;
   const streamOffsets = Array.from({ length: stream.count }, () => [random(), random(), random()]);
   scene.add(stream);
-  const drawIngredients = createIngredients(scene);
-  const drawPreparation = createPreparation(scene, handAsset.scene);
+  const drawIngredients = createIngredients(scene, ingredientKit.scene);
+  const drawPreparation = createPreparation(scene, handAsset.scene, ingredientKit.scene);
 
   function draw(step, elapsed = 1, previousStep = step) {
+    const flourSource = drawIngredients(step, elapsed);
     const amount = step === 1
-      ? Math.max(0.001, THREE.MathUtils.smoothstep(elapsed, 0.25, 1))
+      ? Math.max(0.001, THREE.MathUtils.smoothstep(elapsed, 0.40, 1))
       : step === 4 ? 1 - THREE.MathUtils.smoothstep(elapsed, 0.12, 0.76) : 1;
     flour.visible = step >= 1 && step <= 4 && amount > 0;
     flecks.visible = flour.visible;
-    stream.visible = step === 1 && elapsed < 1;
+    stream.visible = step === 1 && elapsed >= 0.20 && elapsed < 1;
     if (flour.visible) {
       const spread = 0.48 * Math.sqrt(amount);
       const height = 0.19 * amount;
@@ -132,12 +134,12 @@ export async function createBench(container, readTrial) {
     if (stream.visible) {
       let visible = 0;
       for (const [delay, horizontal, depth] of streamOffsets) {
-        const fall = (elapsed - delay * 0.6) / 0.4;
+        const fall = (elapsed - 0.20 - delay * 0.51) / 0.27;
         if (fall < 0 || fall >= 1) continue;
         transform.position.set(
-          -0.24 * (1 - fall) + (horizontal - 0.5) * (0.12 + 0.31 * fall),
-          1.12 - fall ** 2 * (0.94 - amount * 0.17),
-          (depth - 0.5) * (0.1 + 0.25 * fall),
+          flourSource.x * (1 - fall) + (horizontal - 0.5) * (0.045 + 0.31 * fall),
+          THREE.MathUtils.lerp(flourSource.y, flourBase + amount * 0.17, fall ** 2),
+          flourSource.z * (1 - fall) + (depth - 0.5) * (0.035 + 0.25 * fall),
         );
         transform.updateMatrix();
         stream.setMatrixAt(visible++, transform.matrix);
@@ -149,7 +151,6 @@ export async function createBench(container, readTrial) {
     bowl.visible = step <= 4 || (transfer && elapsed < 1);
     bowl.rotation.z = transfer ? -Math.sin(elapsed * Math.PI) * 0.30 : 0;
     bowl.position.x = transfer ? -THREE.MathUtils.smoothstep(elapsed, 0, 1) * 1.42 : 0;
-    drawIngredients(step, elapsed);
     drawPreparation(step, elapsed, previousStep);
     const loading = step === 9
       ? THREE.MathUtils.smoothstep(elapsed, 0, 0.24) - THREE.MathUtils.smoothstep(elapsed, 0.75, 1)

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const { lerp, smoothstep } = THREE.MathUtils;
 const cutterRadius = 0.176;
@@ -148,7 +149,7 @@ function makePressHand(scene, asset) {
     .makeBasis(across.negate(), normal.negate(), fingers.clone().negate())).invert();
   asset.position.sub(wrist);
   mount.scale.setScalar(5.4);
-  const cuff = mesh(mount, new THREE.CylinderGeometry(0.028, 0.043, 0.27, 28, 1, true), 0xddd9ce, 0.83);
+  const cuff = mesh(mount, new THREE.CylinderGeometry(0.028, 0.043, 0.27, 28, 1, true), 0xa5cfbf, 0.83);
   cuff.rotation.x = -Math.PI / 2;
   cuff.position.set(0, 0.008, 0.13);
   cuff.material.side = THREE.DoubleSide;
@@ -175,8 +176,18 @@ function makePressHand(scene, asset) {
   };
 }
 
-export function createPreparation(scene, handAsset) {
+export function createPreparation(scene, handAsset, kit) {
   const drawHand = makePressHand(scene, handAsset);
+  const scraper = kit.getObjectByName('BowlScraper');
+  const guide = kit.getObjectByName('ThicknessGuide');
+  for (const prop of [scraper, guide]) {
+    prop.scale.setScalar(6.55);
+    prop.traverse((part) => {
+      if (part.isMesh) part.castShadow = true;
+    });
+    scene.add(prop);
+  }
+  guide.position.set(0.95, 0.012, 0.23);
   const grain = makeFoodGrain();
   const doughGeometry = makeDough();
   const dough = mesh(scene, doughGeometry, 0xe6bc80);
@@ -195,17 +206,20 @@ export function createPreparation(scene, handAsset) {
   spoonBowl.scale.set(0.11, 0.044, 0.17);
   const cutter = mesh(scene, new THREE.CylinderGeometry(cutterRadius, cutterRadius, 0.15, 48, 1, true), 0xb9c1c3, 0.24, 0.8);
   cutter.material.side = THREE.DoubleSide;
+  const cutterGrip = mesh(cutter, new THREE.TorusGeometry(cutterRadius, 0.012, 12, 56), 0x65b6a2, 0.48);
+  cutterGrip.rotation.x = Math.PI / 2;
+  cutterGrip.position.y = 0.071;
   const sheets = Array.from({ length: cutLocations.length + 1 }, (_, count) => makeCutSheet(scene, count));
   const tray = new THREE.Group();
   scene.add(tray);
-  const steel = 0x444d54;
-  const trayBase = mesh(tray, new THREE.BoxGeometry(1.57, 0.03, 0.95), steel, 0.35, 0.6);
+  const steel = 0x293e51;
+  const trayBase = mesh(tray, new RoundedBoxGeometry(1.57, 0.03, 0.95, 2, 0.013), steel, 0.35, 0.6);
   trayBase.position.y = 0.025;
   for (const z of [-0.463, 0.463]) {
-    mesh(tray, new THREE.BoxGeometry(1.57, 0.08, 0.032), steel, 0.35, 0.6).position.set(0, 0.055, z);
+    mesh(tray, new RoundedBoxGeometry(1.57, 0.08, 0.032, 2, 0.014), steel, 0.35, 0.6).position.set(0, 0.055, z);
   }
   for (const x of [-0.77, 0.77]) {
-    mesh(tray, new THREE.BoxGeometry(0.032, 0.08, 0.90), steel, 0.35, 0.6).position.set(x, 0.055, 0);
+    mesh(tray, new RoundedBoxGeometry(0.032, 0.08, 0.90, 2, 0.014), steel, 0.35, 0.6).position.set(x, 0.055, 0);
   }
   const roundGeometry = makeRound();
   const rounds = cutLocations.map(() => {
@@ -223,9 +237,15 @@ export function createPreparation(scene, handAsset) {
   oven.position.set(0, 0, -1.84);
   mesh(oven, new THREE.BoxGeometry(1.88, 0.88, 0.10), 0x242a30).position.set(0, 0.44, -0.53);
   for (const x of [-0.92, 0.92]) {
-    mesh(oven, new THREE.BoxGeometry(0.10, 0.88, 1.05), steel, 0.32, 0.6).position.set(x, 0.44, 0);
+    mesh(oven, new RoundedBoxGeometry(0.10, 0.88, 1.05, 2, 0.024), steel, 0.32, 0.6).position.set(x, 0.44, 0);
   }
-  mesh(oven, new THREE.BoxGeometry(1.88, 0.10, 1.05), steel, 0.32, 0.6).position.set(0, 0.84, 0);
+  mesh(oven, new RoundedBoxGeometry(1.88, 0.13, 1.05, 2, 0.028), steel, 0.32, 0.6).position.set(0, 0.85, 0);
+  for (const x of [0.57, 0.76]) {
+    const dial = mesh(oven, new THREE.CylinderGeometry(0.049, 0.049, 0.030, 32), 0x69b8a5, 0.40);
+    dial.rotation.x = Math.PI / 2;
+    dial.position.set(x, 0.85, 0.53);
+    mesh(oven, new THREE.BoxGeometry(0.009, 0.027, 0.005), 0x293e51).position.set(x, 0.87, 0.548);
+  }
   mesh(oven, new THREE.BoxGeometry(1.70, 0.05, 1.05), steel, 0.42, 0.6).position.set(0, 0.027, 0);
   const ovenLamp = new THREE.PointLight(0xffa956, 5, 2, 2);
   ovenLamp.position.set(-0.57, 0.69, 0);
@@ -233,9 +253,9 @@ export function createPreparation(scene, handAsset) {
   const door = new THREE.Group();
   oven.add(door);
   door.position.set(0, 0.06, 0.58);
-  mesh(door, new THREE.BoxGeometry(1.79, 0.74, 0.075), 0x242a30, 0.31, 0.6).position.y = 0.37;
-  mesh(door, new THREE.BoxGeometry(1.51, 0.45, 0.012), 0x485156, 0.18, 0.65).position.set(0, 0.34, 0.041);
-  const doorHandle = mesh(door, new THREE.CylinderGeometry(0.028, 0.028, 1.29, 20), 0x8b969b, 0.28, 0.78);
+  mesh(door, new RoundedBoxGeometry(1.79, 0.74, 0.075, 2, 0.027), 0x242a30, 0.31, 0.6).position.y = 0.37;
+  mesh(door, new RoundedBoxGeometry(1.51, 0.45, 0.012, 2, 0.005), 0x485156, 0.18, 0.65).position.set(0, 0.34, 0.041);
+  const doorHandle = mesh(door, new THREE.CylinderGeometry(0.028, 0.028, 1.29, 20), 0x69b8a5, 0.40, 0.18);
   doorHandle.position.set(0, 0.65, 0.086);
   doorHandle.rotation.z = Math.PI / 2;
 
@@ -260,13 +280,15 @@ export function createPreparation(scene, handAsset) {
     dough.scale.set(lerp(0.44 * combine + fold * 0.11, 0.56, flatten),
       lerp(0.19 * combine - fold * 0.065, 0.095, flatten), lerp(0.35 * combine, 0.48, flatten));
 
-    spoon.visible = (mixing && time < 0.92) || (transfer && time < 0.92);
+    guide.visible = shaping;
+    spoon.visible = mixing && time < 0.92;
+    scraper.visible = transfer && time < 0.92;
     const rotation = time * Math.PI * 5;
     spoon.position.set(0.30 * Math.cos(rotation), 0.34, 0.24 * Math.sin(rotation));
     spoon.rotation.set(0.30, -rotation, 0.37);
     if (transfer) {
-      spoon.position.set(dough.position.x, dough.position.y - 0.10, -0.07);
-      spoon.rotation.set(-1.12, 0.08, -0.38);
+      scraper.position.set(dough.position.x, dough.position.y - 0.12, -0.13);
+      scraper.rotation.set(-1.1, 0.12, -0.30);
     }
     clumps.forEach((clump, index) => {
       clump.visible = mixing && time > 0.08 && combine < 1;

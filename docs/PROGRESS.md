@@ -1,0 +1,2 @@
+# Progress
+Initial state: GitHub repository and local Codex access reported working. Planning files created. No new engine, imported assets, tests or QLearn deployment completed. Local tool versions and network access unverified. Original HTML sources not yet in repository; obtain locally and review permissions. Next: readiness audit, source inventory and browser delivery proof. Update this file with evidence, commit references, blockers and next actions after each work session.

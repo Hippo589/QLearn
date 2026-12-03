@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { writeFile } from 'node:fs/promises';
 
 test('runs all treatments with explicit kneads and resets the comparison', async ({ page }) => {
   await page.goto('./');
@@ -26,7 +27,7 @@ test('runs all treatments with explicit kneads and resets the comparison', async
   await expect(page.getByRole('button', { name: 'Add flour' })).toBeVisible();
 });
 
-test('renders local assets and the flour stage with the internet blocked', async ({ page }, info) => {
+test('renders every cooking stage with the internet blocked', async ({ page }, info) => {
   const externalRequests = [];
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -40,12 +41,26 @@ test('renders local assets and the flour stage with the internet blocked', async
   });
   await page.goto('./');
   await expect(page.locator('canvas')).toBeVisible();
-  await page.screenshot({ path: info.outputPath('bowl.png') });
+  const canvas = page.locator('canvas');
+  let previous = await canvas.screenshot({ path: info.outputPath('bowl.png') });
   await page.getByLabel('Predict the crumb texture').selectOption('Tender');
   await page.getByRole('button', { name: 'Add flour' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Flour', exact: true })).toBeVisible();
-  await page.screenshot({ path: info.outputPath('flour.png') });
+  for (const [action, screenshot] of [
+    ['Add cream', 'cream'], ['Add lemonade', 'lemonade'], ['Mix', 'mixed'],
+    ['Transfer dough', 'transfer'], ['Knead once', null], ['Knead once', null],
+    ['Knead once', null], ['Shape dough', 'shaped'], ['Cut rounds', 'rounds'],
+    ['Bake batch', 'crumb'],
+  ]) {
+    await page.getByRole('button', { name: action, exact: true }).click();
+    if (!screenshot) continue;
+    const frame = await canvas.screenshot({ path: info.outputPath(screenshot + '.png') });
+    expect(frame.equals(previous), screenshot + ' should change the bench').toBe(false);
+    previous = frame;
+  }
+  await page.getByRole('button', { name: 'Reset investigation' }).click();
+  await expect(page.getByRole('heading', { name: 'Prepare the bowl' })).toBeVisible();
   expect(externalRequests).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -70,10 +85,26 @@ test('the controls work at mobile width when WebGL is unavailable', async ({ bro
   }
 });
 
-test('animates flour and prevents overlapping actions', async ({ page }, info) => {
+test('animates a full batch and prevents overlapping actions', async ({ page }, info) => {
+  test.setTimeout(60000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
-  await expect(page.locator('canvas')).toBeVisible();
+  const canvas = page.locator('canvas');
+  await expect(canvas).toBeVisible();
+  await canvas.evaluate((element) => {
+    const stream = element.captureStream(30);
+    const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+    const chunks = [];
+    recorder.addEventListener('dataavailable', (event) => chunks.push(event.data));
+    window.cookingRecording = () => new Promise((resolve) => {
+      recorder.addEventListener('stop', async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        resolve([...new Uint8Array(await new Blob(chunks).arrayBuffer())]);
+      }, { once: true });
+      recorder.stop();
+    });
+    recorder.start();
+  });
   await page.getByLabel('Predict the crumb texture').selectOption('Tender');
   const advance = page.getByRole('button', { name: 'Add flour' });
   await advance.click();
@@ -82,6 +113,31 @@ test('animates flour and prevents overlapping actions', async ({ page }, info) =
   await page.screenshot({ path: info.outputPath('flour-in-motion.png') });
   await expect(page.getByRole('button', { name: 'Add cream' })).toBeEnabled();
   await expect(page.getByRole('heading', { name: 'Flour', exact: true })).toBeVisible();
+  for (const [action, next, frame, time] of [
+    ['Add cream', 'Add lemonade', 'cream-in-motion', 430],
+    ['Add lemonade', 'Mix', 'lemonade-in-motion', 330],
+    ['Mix', 'Transfer dough', 'mix-in-motion', 480],
+    ['Transfer dough', 'Knead once', 'transfer-in-motion', 480],
+    ['Knead once', 'Knead once', 'press-in-motion', 380],
+    ['Knead once', 'Knead once'],
+    ['Knead once', 'Shape dough'],
+    ['Shape dough', 'Cut rounds', 'shaping-in-motion', 280],
+    ['Cut rounds', 'Bake batch', 'cutting-in-motion', 260],
+    ['Bake batch', 'Record trial', 'oven-in-motion', 1260],
+  ]) {
+    const button = page.getByRole('button', { name: action, exact: true });
+    await button.click();
+    await expect(button).toBeDisabled();
+    if (frame) {
+      // Sample the clip for visual review. Functional assertions do not depend on frame timing.
+      await page.waitForTimeout(time);
+      await canvas.screenshot({ path: info.outputPath(frame + '.png') });
+    }
+    await expect(page.getByRole('button', { name: next, exact: true })).toBeEnabled();
+  }
+  const recording = await page.evaluate(() => window.cookingRecording());
+  expect(recording.length).toBeGreaterThan(1024);
+  await writeFile(info.outputPath('full-batch.webm'), Buffer.from(recording));
 });
 
 test('checks practical variables, controls, print and the seven mystery decisions', async ({ page }, info) => {

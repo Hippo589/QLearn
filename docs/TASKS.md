@@ -1,8 +1,12 @@
 # Tasks
+
+Use the [lemonade scones completion run sheet](SCONE_RUN_SHEET.md) for the order of work and the evidence needed to close each stage.
+
 - [x] Local readiness audit and Git remote verification
 - [x] Locate originals 02–10 and inventory their activities and controls
 - [x] Establish opt-in local browser baselines for all nine originals
 - [x] Establish modular project, pinned dependencies and browser tests
+- [x] Implement the complete bowl-to-crumb cooking sequence for local review
 - [ ] Verify early QLearn packaging approach
 - [ ] Select visual references and licensed assets; register provenance
 - [ ] Realistic bowl, bench, packaging, hands and oven

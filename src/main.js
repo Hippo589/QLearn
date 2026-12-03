@@ -28,10 +28,8 @@ function render() {
   find('reveal').hidden = trial.step !== 0;
   find('retry-model').hidden = trial.step !== 0 || find('model').hidden;
   find('reset').disabled = busy;
-  const showBench = trial.step <= 1;
-  find('scene').hidden = !showBench || graphicsUnavailable;
-  find('visual-pending').hidden = showBench;
-  find('visual-status').hidden = !showBench || !graphicsUnavailable;
+  find('scene').hidden = graphicsUnavailable;
+  find('visual-status').hidden = !graphicsUnavailable;
   treatments.disabled = trial.step !== 0;
   prediction.disabled = trial.step !== 0;
 }
@@ -88,6 +86,9 @@ advance.addEventListener('click', async () => {
     busy = true;
     advance.disabled = true;
     find('reset').disabled = true;
+    find('reveal').disabled = true;
+    treatments.disabled = true;
+    prediction.disabled = true;
     try {
       await scene.transition(previous, trial);
     } catch {
@@ -139,6 +140,6 @@ setupLearningActivities();
 render();
 
 import('./bench.js')
-  .then(({ createBench }) => createBench(find('scene'), trial))
+  .then(({ createBench }) => createBench(find('scene'), () => trial))
   .then((bench) => { scene = bench; })
   .catch((error) => { console.warn(error); showFallback(); });

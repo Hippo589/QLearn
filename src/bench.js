@@ -1,13 +1,18 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createIngredients } from './ingredients.js';
+import { createPreparation } from './preparation.js';
 
 const material = (color, roughness) => new THREE.MeshStandardMaterial({ color, roughness });
 
-export async function createBench(container, trial) {
-  const bowlAsset = await new GLTFLoader().loadAsync(
-    import.meta.env.BASE_URL + 'assets/stainless-mixing-bowl.glb',
-  );
+export async function createBench(container, readTrial) {
+  const loader = new GLTFLoader();
+  const assetPath = import.meta.env.BASE_URL + 'assets/';
+  const [bowlAsset, handAsset] = await Promise.all([
+    loader.loadAsync(assetPath + 'stainless-mixing-bowl.glb'),
+    loader.loadAsync(assetPath + 'posable-hand.glb'),
+  ]);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
@@ -86,11 +91,16 @@ export async function createBench(container, trial) {
   stream.frustumCulled = false;
   const streamOffsets = Array.from({ length: stream.count }, () => [random(), random(), random()]);
   scene.add(stream);
+  const drawIngredients = createIngredients(scene);
+  const drawPreparation = createPreparation(scene, handAsset.scene);
 
-  function draw(step, amount = 1, elapsed = 1) {
-    flour.visible = step === 1;
+  function draw(step, elapsed = 1, previousStep = step) {
+    const amount = step === 1
+      ? Math.max(0.001, THREE.MathUtils.smoothstep(elapsed, 0.25, 1))
+      : step === 4 ? 1 - THREE.MathUtils.smoothstep(elapsed, 0.12, 0.76) : 1;
+    flour.visible = step >= 1 && step <= 4 && amount > 0;
     flecks.visible = flour.visible;
-    stream.visible = flour.visible && elapsed < 1;
+    stream.visible = step === 1 && elapsed < 1;
     if (flour.visible) {
       const spread = 0.48 * Math.sqrt(amount);
       const height = 0.19 * amount;
@@ -119,7 +129,17 @@ export async function createBench(container, trial) {
       stream.count = visible;
       stream.instanceMatrix.needsUpdate = true;
     }
-    bowl.visible = step <= 1;
+    const transfer = step === 5 && previousStep === 4;
+    bowl.visible = step <= 4 || (transfer && elapsed < 1);
+    bowl.rotation.z = transfer ? -Math.sin(elapsed * Math.PI) * 0.30 : 0;
+    bowl.position.x = transfer ? -THREE.MathUtils.smoothstep(elapsed, 0, 1) * 1.42 : 0;
+    drawIngredients(step, elapsed);
+    drawPreparation(step, elapsed, previousStep);
+    const loading = step === 9
+      ? THREE.MathUtils.smoothstep(elapsed, 0, 0.24) - THREE.MathUtils.smoothstep(elapsed, 0.75, 1)
+      : 0;
+    camera.position.set(1.56, 2.16 + loading * 0.24, 2.68 + loading * 0.44);
+    camera.lookAt(0, 0.23, -loading * 0.43);
     renderer.render(scene, camera);
   }
 
@@ -134,7 +154,7 @@ export async function createBench(container, trial) {
     draw(currentStep);
   }
 
-  let currentStep = trial.step;
+  let currentStep = readTrial().step;
   container.replaceChildren(renderer.domElement);
   new ResizeObserver(resize).observe(container);
   resize();
@@ -146,15 +166,20 @@ export async function createBench(container, trial) {
     },
     async transition(previous, next) {
       currentStep = next.step;
-      if (previous.step === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const durations = [0, 1050, 1450, 1050, 1350, 1000, 620, 700, 1100, 2700];
+      const duration = previous.step === 5 ? 850 : durations[currentStep];
+      if (duration && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const start = performance.now();
-        await new Promise((resolve) => {
+        await new Promise((resolve, reject) => {
           function frame(now) {
-            const elapsed = THREE.MathUtils.clamp((now - start) / 1050, 0, 1);
-            const amount = THREE.MathUtils.smoothstep(elapsed, 0.25, 1);
-            draw(currentStep, Math.max(0.001, amount), elapsed);
-            if (elapsed < 1) requestAnimationFrame(frame);
-            else resolve();
+            try {
+              const elapsed = THREE.MathUtils.clamp((now - start) / duration, 0, 1);
+              draw(currentStep, elapsed, previous.step);
+              if (elapsed < 1) requestAnimationFrame(frame);
+              else resolve();
+            } catch (error) {
+              reject(error);
+            }
           }
           requestAnimationFrame(frame);
         });

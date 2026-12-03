@@ -7,7 +7,7 @@ export const steps = [
   ['Knead', 'Gently press and fold the dough.', 'Knead once'],
   ['Shape', 'Pat the dough to a consistent thickness of 2.5 cm.', 'Shape dough'],
   ['Cut', 'Cut rounds with a 6 cm cutter.', 'Cut rounds'],
-  ['Bake', 'Bake using the fair-test oven settings.', 'Bake batch'],
+  ['Bake', 'Bake at 200 °C fan-forced for 15 minutes. The animation compresses baking time.', 'Bake batch'],
   ['Inspect', 'Inspect the crumb and record the qualitative model outcome.', 'Record trial'],
   ['Trial recorded', 'Try a different knead count and compare the model outcomes.', 'Start next trial'],
 ];

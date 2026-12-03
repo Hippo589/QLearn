@@ -1,6 +1,6 @@
 # QLearn educational simulation project
 A reusable browser-based culinary science laboratory. First vertical slice: lemonade scones / gluten development. Goal: realistic interactive cooking, scientifically meaningful experiments, accessible learning activities, free development tools and QLearn-compatible delivery.
-Start with AGENTS.md and docs/MASTER_PLAN.md. The browser prototype runs the scone investigation with qualitative trial comparisons, preparation and a mystery case. The 3D preview currently covers the bowl and flour. The [source inventory](docs/SOURCE_INVENTORY.md) maps all nine originals to the roadmap. Only redistributable content belongs in this public repository.
+Start with AGENTS.md and docs/MASTER_PLAN.md. The browser prototype runs the scone investigation with qualitative trial comparisons, preparation and a mystery case. The 3D sequence runs from ingredient pours through baked crumb inspection. The [completion run sheet](docs/SCONE_RUN_SHEET.md) tracks the remaining acceptance work. The [source inventory](docs/SOURCE_INVENTORY.md) maps all nine originals to the roadmap.
 
 ## Run locally
 

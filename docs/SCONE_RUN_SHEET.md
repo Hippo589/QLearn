@@ -17,3 +17,7 @@ Finish Simulator 02, the gluten development investigation. The learner must be a
 Use [the task checklist](TASKS.md) for status and [the progress register](PROGRESS.md) for dates, commits, tests, visual evidence and blockers. Run `npm.cmd run build` and `npm.cmd test` after each functional change. For source comparisons, follow the opt-in instructions in [Testing](TESTING.md). Keep reviewable commits and continue through independent work while any external dependency is pending.
 
 The first slice keeps the source recipe and fair-test controls. Local development can proceed through packaging while educator review and the authorised QLearn trial are being arranged. Work on Simulators 03–10 begins after the scone slice is accepted, as specified in [the master plan](MASTER_PLAN.md).
+
+## Educator trial
+
+Use the authorised QLearn delivery route on a representative student device. From a fresh session, make a prediction and run a complete 3-knead batch, then reveal the 10- and 20-knead comparisons. Check that the practical sheet prints with blank observation cells and that the mystery restarts. Repeat the cooking controls with keyboard and touch where available. Check loading, animation legibility and the fallback if WebGL is unavailable. Record the browser and device, measured animation frame rate, scientific or visual corrections, and the release decision in the progress register. Keep any restricted URLs and student details out of the public repository.

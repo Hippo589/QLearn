@@ -122,8 +122,8 @@ test('animates a full batch and prevents overlapping actions', async ({ page }, 
     ['Knead once', 'Knead once'],
     ['Knead once', 'Shape dough'],
     ['Shape dough', 'Cut rounds', 'shaping-in-motion', 280],
-    ['Cut rounds', 'Bake batch', 'cutting-in-motion', 260],
-    ['Bake batch', 'Record trial', 'oven-in-motion', 1260],
+    ['Cut rounds', 'Bake batch', 'cutting-in-motion', 1050],
+    ['Bake batch', 'Record trial', 'oven-in-motion', 965],
   ]) {
     const button = page.getByRole('button', { name: action, exact: true });
     await button.click();

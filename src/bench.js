@@ -8,10 +8,14 @@ const material = (color, roughness) => new THREE.MeshStandardMaterial({ color, r
 
 export async function createBench(container, readTrial) {
   const loader = new GLTFLoader();
+  const textureLoader = new THREE.TextureLoader();
   const assetPath = import.meta.env.BASE_URL + 'assets/';
-  const [bowlAsset, handAsset] = await Promise.all([
+  const [bowlAsset, handAsset, worktopColour, worktopNormal, worktopRoughness] = await Promise.all([
     loader.loadAsync(assetPath + 'stainless-mixing-bowl.glb'),
     loader.loadAsync(assetPath + 'posable-hand.glb'),
+    textureLoader.loadAsync(assetPath + 'table-colour.jpg'),
+    textureLoader.loadAsync(assetPath + 'table-normal.jpg'),
+    textureLoader.loadAsync(assetPath + 'table-roughness.jpg'),
   ]);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -37,7 +41,19 @@ export async function createBench(container, readTrial) {
   key.shadow.radius = 3;
   scene.add(key);
 
-  const bench = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), material(0x383e38, 0.74));
+  for (const texture of [worktopColour, worktopNormal, worktopRoughness]) {
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(10, 10);
+    texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  }
+  worktopColour.colorSpace = THREE.SRGBColorSpace;
+  const bench = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), new THREE.MeshStandardMaterial({
+    color: 0xc3b2a1,
+    map: worktopColour,
+    normalMap: worktopNormal,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    roughnessMap: worktopRoughness,
+  }));
   bench.rotation.x = -Math.PI / 2;
   bench.receiveShadow = true;
   scene.add(bench);
@@ -138,8 +154,10 @@ export async function createBench(container, readTrial) {
     const loading = step === 9
       ? THREE.MathUtils.smoothstep(elapsed, 0, 0.24) - THREE.MathUtils.smoothstep(elapsed, 0.75, 1)
       : 0;
-    camera.position.set(1.56, 2.16 + loading * 0.24, 2.68 + loading * 0.44);
-    camera.lookAt(0, 0.23, -loading * 0.43);
+    const closeUp = step === 9 ? THREE.MathUtils.smoothstep(elapsed, 0.89, 1) : Number(step === 10);
+    camera.position.set(1.56 - closeUp * 0.72, 2.16 + loading * 0.24 - closeUp * 1.03,
+      2.68 + loading * 0.44 - closeUp * 0.89);
+    camera.lookAt(closeUp * 0.21, 0.23 - closeUp * 0.11, closeUp * 0.47 - loading * 0.52);
     renderer.render(scene, camera);
   }
 
@@ -166,7 +184,7 @@ export async function createBench(container, readTrial) {
     },
     async transition(previous, next) {
       currentStep = next.step;
-      const durations = [0, 1050, 1450, 1050, 1350, 1000, 620, 700, 1100, 2700];
+      const durations = [0, 1050, 1450, 1050, 1350, 1000, 620, 700, 2300, 3450];
       const duration = previous.step === 5 ? 850 : durations[currentStep];
       if (duration && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const start = performance.now();

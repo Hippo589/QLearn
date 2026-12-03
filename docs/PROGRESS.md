@@ -62,3 +62,8 @@ Authored a stainless steel bowl in metric units and exported a 162 kB GLB with a
 - Added a reusable Three.js pour with bottle tilt, a moving stream anchored at the mouth, droplets and a settled pool. The preview serves as a separate browser entry point. It keeps the cream ingredient in the scone recipe and can demonstrate milk independently.
 - Reviewed initial, mid-pour and settled screenshots and adjusted framing and impact timing. The effect uses authored motion for browser playback.
 - The production build and all 16 Chrome tests passed. The milk preview test verified playback, reset, reduced motion and zero external asset requests under the nested URL. The local browser archive includes the new preview and bottle.
+
+### Shared animation art direction
+
+- Established rounded silhouettes, aqua glass, dark blue edges, mint closures and broad highlights as the reference for future props. The [animation asset list](ANIMATION_ASSETS.md) pairs each prop with its required motion and identifies where the existing animation needs a revised asset.
+- Rebuilt the milk bottle and exported a matching glass mixing bowl in Blender. The bowl is in both the scone simulation and the milk preview. Reviewed browser stills of the empty bowl, capped bottle and active pour. The bottle's internal milk level is an authored approximation, and the other props are tracked for restyling in the asset list.

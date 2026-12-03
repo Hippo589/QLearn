@@ -14,6 +14,8 @@ Finish Simulator 02, the gluten development investigation. The learner must be a
 
 ## Working through the run sheet
 
+Follow the [art direction and animation asset list](ANIMATION_ASSETS.md) when creating or revising models for each stage.
+
 Use [the task checklist](TASKS.md) for status and [the progress register](PROGRESS.md) for dates, commits, tests, visual evidence and blockers. Run `npm.cmd run build` and `npm.cmd test` after each functional change. For source comparisons, follow the opt-in instructions in [Testing](TESTING.md). Keep reviewable commits and continue through independent work while any external dependency is pending.
 
 The first slice keeps the source recipe and fair-test controls. Local development can proceed through packaging while educator review and the authorised QLearn trial are being arranged. Work on Simulators 03–10 begins after the scone slice is accepted, as specified in [the master plan](MASTER_PLAN.md).

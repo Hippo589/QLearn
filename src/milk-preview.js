@@ -13,7 +13,7 @@ async function setup() {
   const loader = new GLTFLoader();
   const assets = import.meta.env.BASE_URL + 'assets/';
   const [{ scene: bowl }, { scene: bottle }] = await Promise.all([
-    loader.loadAsync(assets + 'stainless-mixing-bowl.glb'),
+    loader.loadAsync(assets + 'glass-mixing-bowl.glb'),
     loader.loadAsync(assets + 'milk-bottle.glb'),
   ]);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -48,7 +48,7 @@ async function setup() {
   bowl.scale.setScalar(6.55);
   bowl.traverse((part) => {
     if (part.isMesh) {
-      part.castShadow = true;
+      part.castShadow = !part.material.transmission && !Array.isArray(part.material);
       part.receiveShadow = true;
     }
   });

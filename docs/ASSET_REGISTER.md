@@ -4,11 +4,12 @@
 | --- | --- | --- | --- |
 | [Wooden Bowl 01](https://polyhaven.com/a/wooden_bowl_01) | Oliver Harries, CC0 1.0 | `art/reference/wooden_bowl_01/` | Original 1K glTF, mesh and material textures from the [download manifest](https://api.polyhaven.com/files/wooden_bowl_01). File checksums matched the manifest. Kept as an import reference outside the browser package. |
 | Stainless steel mixing bowl | QLearn project original | `public/assets/stainless-mixing-bowl.glb` | Blender-authored metric profile with a rolled rim, foot and PBR metal. Generated with `tools/build_mixing_bowl.py`. Educator art approval is pending. |
+| Blue glass mixing bowl | QLearn project original | `public/assets/glass-mixing-bowl.glb` | Transparent blue glass and a dark rolled edge. Uses the same metric profile as the steel bowl so existing pour and mix positions line up. Generated with `tools/build_mixing_bowl.py -- glass`. |
 | [Posable anatomical right hand](https://www.innerscene.com/tools/library/3d-parts/posable-anatomical-right-hand-f6098b4f) | Innerscene, derived from MakeHuman and MPFB CC0 assets, CC0 1.0 | `public/assets/posable-hand.glb` | Original download. Blender 5.3 imported all 16 bones. The browser reorients and poses the hand for the dough press. Educator art approval is pending. |
 | [Wood Table 001](https://polyhaven.com/a/wood_table_001) | Dimitrios Savva and Rico Cilliers, CC0 1.0 | `public/assets/table-*.jpg` | 1K diffuse, OpenGL normal and roughness maps verified against the [download manifest](https://api.polyhaven.com/files/wood_table_001). Renamed for the local build and tiled across the worktop. Educator art approval is pending. |
-| Full-cream milk bottle | QLearn project original | `public/assets/milk-bottle.glb` | Blender-authored 1 L bottle with an unbranded label, removable `Cap` and a `PourMouth` attachment point. Regenerate with `tools/build_milk_bottle.py`. The matching authored animation is in `src/milk-pour.js`. |
+| Full-cream milk bottle | QLearn project original | `public/assets/milk-bottle.glb` | Rounded blue glass bottle with warm ivory `MilkVolume`, a mint `Cap` and a `PourMouth` attachment point. Regenerate with `tools/build_milk_bottle.py`. The matching authored animation is in `src/milk-pour.js`. |
 
-The wooden bowl tested asset import, texture maps and scale. The stainless bowl replaces it in the bench scene. Approved kitchen and scone references are still needed for the production close-ups. No private reference images were imported.
+The glass bowl is used in the milk preview and the scone bench. The steel and wood bowls are earlier alternatives. See the [art direction and animation asset list](ANIMATION_ASSETS.md).
 
 The measuring jug, spoon, cutter, oven, tray, ingredient meshes and cut crumb are project-authored browser geometry. The liquid and dough motion use authored approximations.
 

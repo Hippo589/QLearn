@@ -1,8 +1,10 @@
-"""Build the stainless mixing bowl used by the browser bench.
+"""Build a metric mixing bowl for the browser bench.
 
 Run from the repository root with Blender in background mode.
+Pass  -- glass  after the script path to export the blue glass variant.
 """
 import math
+import sys
 from pathlib import Path
 
 import bpy
@@ -47,7 +49,8 @@ for lower, upper in zip(rings, rings[1:]):
 mesh = bpy.data.meshes.new("Spun steel profile")
 mesh.from_pydata(vertices, [], faces)
 mesh.update()
-bowl = bpy.data.objects.new("Stainless steel mixing bowl", mesh)
+glass = "--" in sys.argv and "glass" in sys.argv[sys.argv.index("--") + 1:]
+bowl = bpy.data.objects.new("Glass mixing bowl" if glass else "Stainless steel mixing bowl", mesh)
 bpy.context.collection.objects.link(bowl)
 bpy.context.view_layer.objects.active = bowl
 bowl.select_set(True)
@@ -60,8 +63,24 @@ surface.inputs["Metallic"].default_value = 1.0
 surface.inputs["Roughness"].default_value = 0.25
 bowl.data.materials.append(steel)
 
+if glass:
+    steel.name = "Blue glass"
+    surface.inputs["Base Color"].default_value = (0.40, 0.78, 0.90, 1)
+    surface.inputs["Metallic"].default_value = 0
+    surface.inputs["Roughness"].default_value = 0.15
+    surface.inputs["IOR"].default_value = 1.45
+    surface.inputs["Transmission Weight"].default_value = 0.91
+    rim = bpy.data.materials.new("Deep blue glass edge")
+    rim_shader = rim.node_tree.nodes.get("Principled BSDF")
+    rim_shader.inputs["Base Color"].default_value = (0.014, 0.070, 0.115, 1)
+    rim_shader.inputs["Roughness"].default_value = 0.26
+    bowl.data.materials.append(rim)
+
 for face in mesh.polygons:
     face.use_smooth = True
+    if glass and 15 <= face.index // segments <= 17:
+        face.material_index = 1
 
-output = Path.cwd() / "public" / "assets" / "stainless-mixing-bowl.glb"
+filename = "glass-mixing-bowl.glb" if glass else "stainless-mixing-bowl.glb"
+output = Path.cwd() / "public" / "assets" / filename
 bpy.ops.export_scene.gltf(filepath=str(output), export_format="GLB")

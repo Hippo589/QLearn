@@ -11,7 +11,7 @@ export async function createBench(container, readTrial) {
   const textureLoader = new THREE.TextureLoader();
   const assetPath = import.meta.env.BASE_URL + 'assets/';
   const [bowlAsset, handAsset, worktopColour, worktopNormal, worktopRoughness] = await Promise.all([
-    loader.loadAsync(assetPath + 'stainless-mixing-bowl.glb'),
+    loader.loadAsync(assetPath + 'glass-mixing-bowl.glb'),
     loader.loadAsync(assetPath + 'posable-hand.glb'),
     textureLoader.loadAsync(assetPath + 'table-colour.jpg'),
     textureLoader.loadAsync(assetPath + 'table-normal.jpg'),
@@ -67,7 +67,7 @@ export async function createBench(container, readTrial) {
   bowl.position.sub(new THREE.Vector3(centre.x, bounds.min.y - 0.015, centre.z));
   bowl.traverse((object) => {
     if (object.isMesh) {
-      object.castShadow = true;
+      object.castShadow = !object.material.transmission && !Array.isArray(object.material);
       object.receiveShadow = true;
     }
   });

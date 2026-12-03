@@ -44,47 +44,38 @@ def revolve(name, profile, finish, segments=96):
     return result
 
 
-plastic = material("Natural HDPE", (0.82, 0.84, 0.81), 0.33)
-navy = material("Blue recycled plastic", (0.019, 0.085, 0.27), 0.37)
-label = material("Blue printed label", (0.023, 0.17, 0.42), 0.46)
-white = material("White ink", (0.95, 0.96, 0.93), 0.55)
-interior = material("Milk inside neck", (0.72, 0.74, 0.69), 0.27)
+glass = material("Blue glass", (0.40, 0.78, 0.90), 0.14)
+glass_shader = glass.node_tree.nodes.get("Principled BSDF")
+glass_shader.inputs["Transmission Weight"].default_value = 0.92
+glass_shader.inputs["IOR"].default_value = 1.45
+navy = material("Deep blue glass edge", (0.014, 0.070, 0.115), 0.26)
+green = material("Mint green cap", (0.059, 0.48, 0.30), 0.28)
+milk = material("Warm ivory milk", (0.94, 0.87, 0.66), 0.32)
 
 revolve("Bottle", [
-    (0.0001, 0.003, 0), (0.040, 0.003, 0.8), (0.046, 0.004, 0.9),
-    (0.049, 0.009, 1), (0.050, 0.018, 1), (0.050, 0.031, 1),
-    (0.048, 0.043, 1), (0.048, 0.152, 1), (0.049, 0.162, 1),
-    (0.045, 0.177, 0.8), (0.034, 0.189, 0.4), (0.022, 0.198, 0),
-    (0.018, 0.205, 0), (0.018, 0.215, 0), (0.020, 0.216, 0),
+    (0.0001, 0.003, 0), (0.037, 0.003, 0), (0.044, 0.006, 0),
+    (0.049, 0.014, 0), (0.051, 0.030, 0), (0.052, 0.072, 0),
+    (0.052, 0.102, 0), (0.048, 0.128, 0), (0.040, 0.148, 0),
+    (0.032, 0.167, 0), (0.026, 0.182, 0), (0.023, 0.197, 0),
+    (0.022, 0.215, 0), (0.023, 0.216, 0),
     (0.020, 0.219, 0), (0.018, 0.221, 0), (0.015, 0.221, 0),
     (0.015, 0.206, 0), (0.015, 0.195, 0),
-], plastic)
+], glass)
 
-revolve("Milk surface", [(0.0148, 0.195, 0), (0.0001, 0.195, 0)], interior)
+revolve("MilkVolume", [
+    (0.0001, 0.011, 0), (0.035, 0.011, 0), (0.043, 0.017, 0),
+    (0.047, 0.036, 0), (0.048, 0.071, 0), (0.048, 0.100, 0),
+    (0.044, 0.125, 0), (0.038, 0.142, 0), (0.0001, 0.142, 0),
+], milk)
+revolve("Foot accent", [
+    (0.044, 0.005, 0), (0.047, 0.008, 0), (0.049, 0.013, 0), (0.048, 0.014, 0),
+], navy)
 revolve("Tamper ring", [(0.018, 0.204, 0), (0.021, 0.205, 0),
                         (0.021, 0.210, 0), (0.018, 0.210, 0)], navy)
 revolve("Cap", [
-    (0.019, 0.212, 0), (0.021, 0.212, 0), (0.022, 0.214, 0),
-    (0.022, 0.227, 0), (0.020, 0.230, 0), (0.0001, 0.230, 0),
-], navy)
-revolve("Printed wrap", [(0.0484, 0.060, 1), (0.0484, 0.131, 1)], label)
-
-for wording, height, size in [("MILK", 0.102, 0.018), ("FULL CREAM", 0.087, 0.0065),
-                              ("1 L", 0.072, 0.008)]:
-    text = bpy.data.curves.new(wording, "FONT")
-    text.body = wording
-    text.size = size
-    text.align_x = "CENTER"
-    text.align_y = "CENTER"
-    text.materials.append(white)
-    object = bpy.data.objects.new(wording, text)
-    bpy.context.collection.objects.link(object)
-    object.location = (0, -0.049, height)
-    object.rotation_euler.x = math.pi / 2
-    bpy.context.view_layer.objects.active = object
-    object.select_set(True)
-    bpy.ops.object.convert(target="MESH")
-    object.select_set(False)
+    (0.023, 0.212, 0), (0.027, 0.213, 0), (0.030, 0.218, 0),
+    (0.029, 0.227, 0), (0.025, 0.233, 0), (0.0001, 0.234, 0),
+], green)
 
 mouth = bpy.data.objects.new("PourMouth", None)
 bpy.context.collection.objects.link(mouth)

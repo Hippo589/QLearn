@@ -31,6 +31,7 @@ export function createMilkPour(scene, bottle, {
 } = {}) {
   const mouth = bottle.getObjectByName('PourMouth');
   const cap = bottle.getObjectByName('Cap');
+  const milkVolume = bottle.getObjectByName('MilkVolume');
   if (!mouth || !cap) throw new Error('Milk bottle requires PourMouth and Cap nodes.');
   const capHeight = new THREE.Box3().setFromObject(cap).min.y;
 
@@ -40,7 +41,7 @@ export function createMilkPour(scene, bottle, {
   scene.add(rig);
   bottle.traverse((part) => {
     if (part.isMesh) {
-      part.castShadow = true;
+      part.castShadow = !part.material.transmission;
       part.receiveShadow = true;
     }
   });
@@ -96,6 +97,10 @@ export function createMilkPour(scene, bottle, {
       - capHeight * scale + 0.006, rest.z + removal * 0.19);
 
     const delivered = smoothstep(elapsed, 0.38, 0.82);
+    if (milkVolume) {
+      milkVolume.scale.y = 1 - delivered * 0.32;
+      milkVolume.position.y = 0.011 * (1 - milkVolume.scale.y);
+    }
     pool.visible = delivered > 0;
     pool.position.set(target.x, target.y - 0.05 + delivered * 0.038, target.z);
     const poolWidth = Math.sqrt(delivered);

@@ -1,0 +1,33 @@
+:root { font: 16px/1.55 system-ui, sans-serif; color: #26352e; background: #f4efe5; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(1200px, 100% - 2rem); margin: 2.5rem auto; }
+h1, h2, p { margin: 0 0 .5rem; }
+h1 { font: 500 clamp(2.5rem, 6vw, 4.25rem)/1 Georgia, serif; }
+.lab { font-weight: 750; text-transform: uppercase; letter-spacing: .16em; font-size: .75rem; }
+header { margin-bottom: 1.5rem; }
+.workbench { display: grid; grid-template-columns: 1.65fr 1fr; gap: 1rem; }
+.station, .controls, details, main > section { background: #fffcf4; border: 1px solid #cfc6b4; border-radius: 1rem; }
+.station { position: relative; overflow: hidden; min-height: 22rem; background: #483b31; color: #fff; }
+.station p { margin: 1.5rem; }
+#scene { position: absolute; inset: 0; }
+canvas { display: block; width: 100%; height: 100%; }
+.controls, details, main > section { padding: 1.35rem; }
+details, main > section { margin-top: 1rem; }
+details p { margin-top: .5rem; }
+fieldset { padding: .5rem 0; border: 0; margin: 0 0 .5rem; }
+fieldset label { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1rem; }
+legend, summary, label[for] { font-weight: 700; }
+textarea { display: block; width: 100%; min-height: 4.25rem; margin: .25rem 0 1rem; padding: .5rem; font: inherit; border: 1px solid #827970; border-radius: .4rem; }
+#step-number { color: #4c6257; font-size: .85rem; font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+button { min-height: 44px; padding: .55rem .85rem; border: 1px solid #31584a; border-radius: .55rem; background: #31584a; color: white; font: inherit; cursor: pointer; }
+button:disabled { opacity: .65; cursor: wait; }
+#reset { background: transparent; color: #31584a; }
+#announcement { margin: .65rem 0 0; font-size: .9rem; min-height: 1.4em; }
+:focus-visible { outline: 3px solid #b24c17; outline-offset: 3px; }
+@media (max-width: 780px) {
+  main { margin-top: 1.35rem; }
+  .workbench { grid-template-columns: 1fr; }
+  .station { min-height: 16rem; }
+}

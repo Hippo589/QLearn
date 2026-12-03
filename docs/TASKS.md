@@ -1,7 +1,7 @@
 # Tasks
-- [ ] Local readiness audit and Git remote verification
+- [x] Local readiness audit and Git remote verification
 - [ ] Acquire original HTML sources and inventory every activity
-- [ ] Establish modular project, pinned dependencies and browser tests
+- [x] Establish modular project, pinned dependencies and browser tests
 - [ ] Verify early QLearn packaging approach
 - [ ] Select visual references and licensed assets; register provenance
 - [ ] Realistic bowl, bench, packaging, hands and oven

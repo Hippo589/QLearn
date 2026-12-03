@@ -1,0 +1,47 @@
+﻿<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Culinary Science Lab | Lemonade scones</title>
+</head>
+<body>
+  <main>
+    <header><p class="lab">Culinary Science Lab</p><h1>Lemonade scones</h1>
+      <p>How does the amount of kneading affect the dough and baked scone?</p></header>
+    <div class="workbench">
+      <section class="station" aria-label="Kitchen bench">
+        <div id="scene" aria-hidden="true"></div>
+        <p id="visual-status" hidden>3D is unavailable. The investigation controls are still available.</p>
+        <p id="visual-pending" hidden>3D for this step is in development.</p>
+      </section>
+      <section class="controls" aria-labelledby="step-title">
+        <form id="trial">
+          <fieldset><legend>Kneads for this trial</legend>
+            <label><input type="radio" name="kneads" value="3" checked> 3</label>
+            <label><input type="radio" name="kneads" value="10"> 10</label>
+            <label><input type="radio" name="kneads" value="20"> 20</label>
+          </fieldset>
+          <label for="prediction">Your prediction</label>
+          <textarea id="prediction" placeholder="What do you expect to observe?"></textarea>
+        </form>
+        <p id="step-number"></p>
+        <h2 id="step-title"></h2>
+        <p id="step-detail"></p>
+        <div class="actions"><button id="advance"></button><button id="reset">Reset investigation</button></div>
+        <p id="announcement" role="status"></p>
+      </section>
+    </div>
+    <details>
+      <summary>Fair-test conditions</summary>
+      <p>Keep the recipe, dough thickness, cutter, oven temperature and baking time the same. Use 3½ cups self-raising flour, 1 cup thickened cream and 1 cup lemonade. Shape the dough to 2.5 cm thick, use a 6 cm cutter and bake at 200 °C fan-forced for 15 minutes.</p>
+    </details>
+    <section aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Trial comparison</h2>
+      <p>Compare these qualitative model outcomes with observations from your practical.</p>
+      <ol id="results"></ol>
+    </section>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,2 +1,12 @@
 # Asset register
-No assets imported yet. Candidate sources (not approved individual assets): Poly Haven, ambientCG, Kenney, Sketchfab downloadable models. Verify each licence and redistribution rights; prefer CC0 or compatible attribution licences. No paid credits. Record asset name, exact URL, author, licence, attribution, local path, modifications and approval. Keep private reference photos outside public repository. Libraries to evaluate: Three.js, Vite, Playwright, glTF Transform; pin versions and retain notices. Blender can bake fluid and soft-body animation; native physics research libraries are not drop-in web dependencies.
+
+| Asset | Author and licence | Local path | Modifications and approval |
+| --- | --- | --- | --- |
+| [Wooden Bowl 01](https://polyhaven.com/a/wooden_bowl_01) | Oliver Harries, CC0 1.0 | `public/assets/wooden_bowl_01/` | Original 1K glTF, mesh and material textures from the [download manifest](https://api.polyhaven.com/files/wooden_bowl_01). File checksums matched the manifest. Runtime transform centres and scales the bowl. Used for visual development. Educator art approval is pending. |
+
+The wooden bowl tests asset import, texture maps and scale. Its irregular carved rim is a poor match for a commercial-kitchen mixing bowl. Use a stainless steel mixing bowl and approved kitchen and scone references for the production close-ups. No private reference images were imported.
+
+- [Three.js AnimationMixer and glTF clips](https://threejs.org/manual/pages/animation-system.html) support skinned hand motion and morph targets for synchronised dough contact. Use authored Blender actions for the gentle press and fold.
+- [Blender liquid simulation](https://docs.blender.org/manual/en/3.6/physics/fluid/introduction.html) can produce offline liquid meshes. Validate the intended viscosity, bowl collision and pool shape in Blender, then measure the size and playback cost of a compressed cache or authored mesh sequence in the browser. A changing-topology liquid bake needs a different representation from fixed-topology morph clips.
+- [Rapier JS](https://rapier.rs/docs/user_guides/javascript/rigid_bodies/) can provide rigid-body contact for tools, trays and cut pieces. Keep it out of the browser bundle until those interactions require it. Liquid and dough need their own authored or simulated deformation.
+- [Godot web export](https://docs.godotengine.org/en/latest/tutorials/export/exporting_for_web.html) is an alternative requiring WebAssembly and WebGL 2. Single-thread export avoids the cross-origin isolation constraint of threaded exports. The master plan gates that evaluation on an actual QLearn browser delivery proof.

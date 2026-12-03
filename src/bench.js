@@ -1,0 +1,163 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const material = (color, roughness) => new THREE.MeshStandardMaterial({ color, roughness });
+
+export async function createBench(container, trial) {
+  const bowlAsset = await new GLTFLoader().loadAsync(
+    import.meta.env.BASE_URL + 'assets/wooden_bowl_01/wooden_bowl_01_1k.gltf',
+  );
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.shadowMap.enabled = true;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x302820);
+  const studio = new RoomEnvironment();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(studio).texture;
+  studio.dispose();
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 30);
+  camera.position.set(2.1, 2.7, 3.35);
+  camera.lookAt(0, 0.11, 0);
+
+  const key = new THREE.DirectionalLight(0xffe2bb, 2.9);
+  key.position.set(-3, 5, 2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.normalBias = 0.022;
+  scene.add(key);
+
+  const bench = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), material(0x594641, 0.65));
+  bench.rotation.x = -Math.PI / 2;
+  bench.receiveShadow = true;
+  scene.add(bench);
+
+  const bowl = bowlAsset.scene;
+  const bounds = new THREE.Box3().setFromObject(bowl);
+  const size = bounds.getSize(new THREE.Vector3());
+  bowl.scale.multiplyScalar(1.78 / Math.max(size.x, size.z));
+  bounds.setFromObject(bowl);
+  const centre = bounds.getCenter(new THREE.Vector3());
+  bowl.position.sub(new THREE.Vector3(centre.x, bounds.min.y - 0.015, centre.z));
+  bowl.traverse((object) => {
+    if (object.isMesh) {
+      object.castShadow = true;
+      object.receiveShadow = true;
+    }
+  });
+  scene.add(bowl);
+
+  const flourGeometry = new THREE.SphereGeometry(1, 64, 24);
+  const points = flourGeometry.attributes.position;
+  const random = () => THREE.MathUtils.seededRandom();
+  for (let index = 0; index < points.count; index++) {
+    const x = points.getX(index);
+    const y = points.getY(index);
+    const z = points.getZ(index);
+    const unevenness = 1 + Math.sin(14 * x + 7 * y) * Math.cos(11 * z) * 0.032;
+    points.setXYZ(index, x * unevenness, y * unevenness, z * unevenness);
+  }
+  flourGeometry.computeVertexNormals();
+  const flour = new THREE.Mesh(flourGeometry, material(0xf1e0bd, 0.96));
+  flour.receiveShadow = true;
+  flour.position.y = 0.13;
+  scene.add(flour);
+
+  const flecks = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(0.008, 0),
+    material(0xeee2c9, 0.95),
+    650,
+  );
+  const transform = new THREE.Object3D();
+  const grainPositions = Array.from({ length: flecks.count }, () => {
+    const angle = random() * Math.PI * 2;
+    const radius = Math.sqrt(random()) * 0.95;
+    return [Math.cos(angle) * radius, Math.sqrt(1 - radius ** 2), Math.sin(angle) * radius];
+  });
+  scene.add(flecks);
+
+  const stream = new THREE.InstancedMesh(flecks.geometry, flecks.material, 180);
+  stream.frustumCulled = false;
+  const streamOffsets = Array.from({ length: stream.count }, () => [random(), random(), random()]);
+  scene.add(stream);
+
+  function draw(step, amount = 1, elapsed = 1) {
+    flour.visible = step === 1;
+    flecks.visible = flour.visible;
+    stream.visible = flour.visible && elapsed < 1;
+    if (flour.visible) {
+      const spread = 0.48 * Math.sqrt(amount);
+      const height = 0.19 * amount;
+      flour.scale.set(spread, height, spread);
+      grainPositions.forEach(([x, y, z], index) => {
+        transform.position.set(x * spread, 0.13 + y * height + 0.003, z * spread);
+        transform.updateMatrix();
+        flecks.setMatrixAt(index, transform.matrix);
+      });
+      flecks.instanceMatrix.needsUpdate = true;
+      flecks.computeBoundingSphere();
+    }
+    if (stream.visible) {
+      let visible = 0;
+      for (const [delay, horizontal, depth] of streamOffsets) {
+        const fall = (elapsed - delay * 0.6) / 0.4;
+        if (fall < 0 || fall >= 1) continue;
+        transform.position.set(
+          -0.24 * (1 - fall) + (horizontal - 0.5) * (0.12 + 0.31 * fall),
+          1.12 - fall ** 2 * 0.84,
+          (depth - 0.5) * (0.1 + 0.25 * fall),
+        );
+        transform.updateMatrix();
+        stream.setMatrixAt(visible++, transform.matrix);
+      }
+      stream.count = visible;
+      stream.instanceMatrix.needsUpdate = true;
+    }
+    bowl.visible = step <= 1;
+    renderer.render(scene, camera);
+  }
+
+  function resize() {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (!width || !height) return;
+    camera.aspect = width / height;
+    camera.fov = camera.aspect < 1 ? 49 : 37;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    draw(currentStep);
+  }
+
+  let currentStep = trial.step;
+  container.replaceChildren(renderer.domElement);
+  new ResizeObserver(resize).observe(container);
+  resize();
+
+  return {
+    reset() {
+      currentStep = 0;
+      draw(currentStep);
+    },
+    async transition(previous, next) {
+      currentStep = next.step;
+      if (previous.step === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const start = performance.now();
+        await new Promise((resolve) => {
+          function frame(now) {
+            const elapsed = THREE.MathUtils.clamp((now - start) / 1050, 0, 1);
+            const amount = THREE.MathUtils.smoothstep(elapsed, 0.25, 1);
+            draw(currentStep, Math.max(0.001, amount), elapsed);
+            if (elapsed < 1) requestAnimationFrame(frame);
+            else resolve();
+          }
+          requestAnimationFrame(frame);
+        });
+      }
+      draw(currentStep);
+    },
+  };
+}

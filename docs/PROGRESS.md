@@ -13,6 +13,8 @@ Local `main` had no commits or checked-out files. Fetched and fast-forwarded fro
 
 ### Browser delivery proof
 
+Initial browser proof committed as `2613578` and pushed to GitHub `main`.
+
 The Three.js/Vite project separates trial state, controls and rendering. The provisional workflow supports 3, 10 and 20 kneads, prediction capture, fixed fair-test conditions, qualitative comparison and reset. Predictions stay in the current page. Controls remain usable when WebGL is unavailable. A licensed PBR bowl and an animated flour accumulation test the local GLTF and rendering pipeline. Later stages currently have text and controls. The flour particles are authored approximations.
 
 | Check | Result |
@@ -21,6 +23,10 @@ The Three.js/Vite project separates trial state, controls and rendering. The pro
 | `npm.cmd test` | Four Chrome tests passed, including all treatment counts, reset, keyboard and touch, WebGL fallback, reduced motion and action locking during the flour animation. |
 | Nested offline delivery | Hosted the production build at `/qlearn-proof/` with Playwright blocking requests outside localhost. The assets and 3D rendered without page errors. |
 | Visual inspection | Reviewed the generated bowl, settled flour and in-motion PNGs in `test-results/`. The textured bowl retains its carved form. The flour is readable in the bowl but the pile remains too smooth and the initial stream too sparse for production. No footage or student-device frame rate was collected. |
+
+### Blender mixing bowl
+
+Authored a stainless steel bowl in metric units and exported a 162 kB GLB with a satin metal material. The original CC0 bowl is retained as an import reference and excluded from the package. Visual inspection of the first stainless render caught flour clipping below the foot. Adjusted the lower flour surface and pile height to fit the bowl, added more particles to the stream and reran the browser suite. The bench still lacks commercial kitchen set dressing, and the flour still needs production material and motion review.
 
 ### Outstanding work
 

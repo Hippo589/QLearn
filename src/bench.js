@@ -6,7 +6,7 @@ const material = (color, roughness) => new THREE.MeshStandardMaterial({ color, r
 
 export async function createBench(container, trial) {
   const bowlAsset = await new GLTFLoader().loadAsync(
-    import.meta.env.BASE_URL + 'assets/wooden_bowl_01/wooden_bowl_01_1k.gltf',
+    import.meta.env.BASE_URL + 'assets/stainless-mixing-bowl.glb',
   );
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -21,17 +21,18 @@ export async function createBench(container, trial) {
   pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 30);
-  camera.position.set(2.1, 2.7, 3.35);
-  camera.lookAt(0, 0.11, 0);
+  camera.position.set(1.56, 2.16, 2.68);
+  camera.lookAt(0, 0.23, 0);
 
-  const key = new THREE.DirectionalLight(0xffe2bb, 2.9);
+  const key = new THREE.DirectionalLight(0xffe8ce, 2.2);
   key.position.set(-3, 5, 2);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.normalBias = 0.022;
+  key.shadow.radius = 3;
   scene.add(key);
 
-  const bench = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), material(0x594641, 0.65));
+  const bench = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), material(0x383e38, 0.74));
   bench.rotation.x = -Math.PI / 2;
   bench.receiveShadow = true;
   scene.add(bench);
@@ -59,12 +60,13 @@ export async function createBench(container, trial) {
     const y = points.getY(index);
     const z = points.getZ(index);
     const unevenness = 1 + Math.sin(14 * x + 7 * y) * Math.cos(11 * z) * 0.032;
-    points.setXYZ(index, x * unevenness, y * unevenness, z * unevenness);
+    points.setXYZ(index, x * unevenness, Math.max(-0.25, y * unevenness), z * unevenness);
   }
   flourGeometry.computeVertexNormals();
   const flour = new THREE.Mesh(flourGeometry, material(0xf1e0bd, 0.96));
   flour.receiveShadow = true;
-  flour.position.y = 0.13;
+  const flourBase = 0.21;
+  flour.position.y = flourBase;
   scene.add(flour);
 
   const flecks = new THREE.InstancedMesh(
@@ -80,7 +82,7 @@ export async function createBench(container, trial) {
   });
   scene.add(flecks);
 
-  const stream = new THREE.InstancedMesh(flecks.geometry, flecks.material, 180);
+  const stream = new THREE.InstancedMesh(flecks.geometry, flecks.material, 420);
   stream.frustumCulled = false;
   const streamOffsets = Array.from({ length: stream.count }, () => [random(), random(), random()]);
   scene.add(stream);
@@ -94,7 +96,7 @@ export async function createBench(container, trial) {
       const height = 0.19 * amount;
       flour.scale.set(spread, height, spread);
       grainPositions.forEach(([x, y, z], index) => {
-        transform.position.set(x * spread, 0.13 + y * height + 0.003, z * spread);
+        transform.position.set(x * spread, flourBase + y * height + 0.003, z * spread);
         transform.updateMatrix();
         flecks.setMatrixAt(index, transform.matrix);
       });
@@ -108,7 +110,7 @@ export async function createBench(container, trial) {
         if (fall < 0 || fall >= 1) continue;
         transform.position.set(
           -0.24 * (1 - fall) + (horizontal - 0.5) * (0.12 + 0.31 * fall),
-          1.12 - fall ** 2 * 0.84,
+          1.12 - fall ** 2 * (0.94 - amount * 0.17),
           (depth - 0.5) * (0.1 + 0.25 * fall),
         );
         transform.updateMatrix();

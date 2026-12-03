@@ -1,0 +1,20 @@
+# Tasks
+- [ ] Local readiness audit and Git remote verification
+- [ ] Acquire original HTML sources and inventory every activity
+- [ ] Establish modular project, pinned dependencies and browser tests
+- [ ] Verify early QLearn packaging approach
+- [ ] Select visual references and licensed assets; register provenance
+- [ ] Realistic bowl, bench, packaging, hands and oven
+- [ ] Flour stream, dust and accumulation
+- [ ] Cream viscosity, pooling and coating
+- [ ] Lemonade transparency, bubbles and splash
+- [ ] Mixing: wet patches, clumps, cohesive dough
+- [ ] Transfer, press/stretch/fold, shape and cut
+- [ ] Oven loading, rise, cracking, browning, removal
+- [ ] Crumb inspection and treatment comparison
+- [ ] Microscopic gluten model and scientific review
+- [ ] Mouse/touch interaction, keyboard alternatives, reduced motion, audio controls
+- [ ] Original activities regression and reset tests
+- [ ] Offline package, performance and visual review
+- [ ] Actual QLearn acceptance test by educator
+- [ ] Reuse engine across remaining eight simulations after approval

@@ -11,6 +11,7 @@ header { margin-bottom: 1.5rem; }
 .station { position: relative; overflow: hidden; min-height: 22rem; background: #483b31; color: #fff; }
 .station p { margin: 1.5rem; }
 #scene { position: absolute; inset: 0; }
+#preview { height: clamp(22rem, 60vh, 38rem); }
 canvas { display: block; width: 100%; height: 100%; }
 .controls, details, main > section { padding: 1.35rem; }
 details, main > section { margin-top: 1rem; }

@@ -6,6 +6,7 @@
 | Stainless steel mixing bowl | QLearn project original | `public/assets/stainless-mixing-bowl.glb` | Blender-authored metric profile with a rolled rim, foot and PBR metal. Generated with `tools/build_mixing_bowl.py`. Educator art approval is pending. |
 | [Posable anatomical right hand](https://www.innerscene.com/tools/library/3d-parts/posable-anatomical-right-hand-f6098b4f) | Innerscene, derived from MakeHuman and MPFB CC0 assets, CC0 1.0 | `public/assets/posable-hand.glb` | Original download. Blender 5.3 imported all 16 bones. The browser reorients and poses the hand for the dough press. Educator art approval is pending. |
 | [Wood Table 001](https://polyhaven.com/a/wood_table_001) | Dimitrios Savva and Rico Cilliers, CC0 1.0 | `public/assets/table-*.jpg` | 1K diffuse, OpenGL normal and roughness maps verified against the [download manifest](https://api.polyhaven.com/files/wood_table_001). Renamed for the local build and tiled across the worktop. Educator art approval is pending. |
+| Full-cream milk bottle | QLearn project original | `public/assets/milk-bottle.glb` | Blender-authored 1 L bottle with an unbranded label, removable `Cap` and a `PourMouth` attachment point. Regenerate with `tools/build_milk_bottle.py`. The matching authored animation is in `src/milk-pour.js`. |
 
 The wooden bowl tested asset import, texture maps and scale. The stainless bowl replaces it in the bench scene. Approved kitchen and scone references are still needed for the production close-ups. No private reference images were imported.
 

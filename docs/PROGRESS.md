@@ -55,3 +55,10 @@ Authored a stainless steel bowl in metric units and exported a 162 kB GLB with a
 - Each of three cutter passes now leaves a matching hole in the dough sheet, and each round moves to its tray position. The oven door opens for loading and removal and closes during the time-compressed bake. A close-up shows the illustrative crumb for comparison alongside the recorded qualitative outcome.
 - Added locally packaged CC0 worktop maps and finer pastry surface detail. Inspected browser captures of the dough cut, oven loading and crumb close-up. The screens still use authored motion and simplified food geometry.
 - The final production build and all 15 Chrome tests passed. Captured a new full-batch WebM and verified the browser archive contains the complete nested-URL build, five local art files and the generated licence notice. Representative student-device performance and educator QLearn acceptance remain open. The run sheet now includes the trial procedure.
+
+### Reusable milk bottle and pour
+
+- Authored and exported a 1 L full-cream milk bottle in Blender 5.3. The model has a generic label and named cap and mouth nodes. Its generation script and 132 kB GLB are included in the repository.
+- Added a reusable Three.js pour with bottle tilt, a moving stream anchored at the mouth, droplets and a settled pool. The preview serves as a separate browser entry point. It keeps the cream ingredient in the scone recipe and can demonstrate milk independently.
+- Reviewed initial, mid-pour and settled screenshots and adjusted framing and impact timing. The effect uses authored motion for browser playback.
+- The production build and all 16 Chrome tests passed. The milk preview test verified playback, reset, reduced motion and zero external asset requests under the nested URL. The local browser archive includes the new preview and bottle.

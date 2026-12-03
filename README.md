@@ -12,3 +12,5 @@ npm.cmd test
 ```
 
 The Playwright tests use an installed Google Chrome. Serve the complete `dist/` directory over HTTP, including its assets and `.vite/license.md`. The build uses relative URLs and bundles local dependencies. For the QLearn trial, confirm that the approved delivery path can serve the whole directory and permits JavaScript and WebGL. See [the progress register](docs/PROGRESS.md) for the local evidence and outstanding acceptance work.
+
+Open `milk-preview.html` under the same server to try the reusable milk bottle and pour. A kitchen scene can load `assets/milk-bottle.glb` with `GLTFLoader`, pass its scene to `createMilkPour(scene, bottle, { target, scale })` from `src/milk-pour.js`, and call the returned function with progress from 0 to 1. Use 0 to reset and 1 for reduced motion. The preview uses an authored effect with an opaque stream, droplets and a settled pool.

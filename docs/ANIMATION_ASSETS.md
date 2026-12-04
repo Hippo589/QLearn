@@ -1,55 +1,39 @@
-# Lemonade scones animation asset list
+# Scone assets and shared actions
 
-Use the milk bottle reference as the style direction for new and revised assets. Translate its curved silhouette, blue glass, mint cap, dark rim accents and clean highlights into readable 3D forms. Keep the camera, scale and neutral worktop common across the lab. Use restrained navy edging at lips, closures and feet, and reserve saturated colour for ingredient or control cues. This direction describes the visual traits of the reference. The image itself stays outside the runtime package.
+The current direction is [polished low-poly 3D](VISUAL_STYLE_GUIDE.md). Reuse suitable existing GLBs, runtime geometry and motion points. Simplify or restyle them when necessary to achieve a common look. Historical asset creation does not establish visual acceptance of the revised scene.
 
-## Materials and scale
+The initial kit serves the complete scone workflow. A larger reusable library can grow from accepted simulations; a speculative asset total is not a prerequisite.
 
-- Use pale aqua for glass, navy edge accents, mint closures and warm ivory for dairy. Keep glass transparent enough to see the liquid level and food behind it.
-- Use rounded profiles and broad highlights. Keep wood and steel subtler than the main action. Use typographic labels where a learner needs to distinguish visually similar ingredients.
-- Preserve Blender metre units and each prop's bottom origin. Name motion attachment points and detachable pieces. Check the asset from the actual browser camera, beside the bowl and hands.
-- Use separate motion profiles for milk, cream and lemonade. Milk flows readily, cream coats and settles more slowly, and lemonade is translucent with bubbles. The lemonade scone recipe uses thickened cream.
+## Initial kit and review needs
 
-## Production checklist
+| Asset / action | Existing starting point | Required review in the current style |
+| --- | --- | --- |
+| Bowl and bench | Project-authored bowl GLBs and local worktop materials. | Readable bowl contents, restrained background, contact shadows and no costly material detail without visible benefit. |
+| Flour packet and cup | Labelled project-authored packet, marked dry cup and named lip. | Recognisable container; stream follows the tilted lip; grains accumulate and remain in the bowl. |
+| Thickened cream | Labelled carton and named mouth; authored stream and pool. | Opaque, slower broad flow, clear impact and visible wetting/coating. |
+| Lemonade | Labelled bottle, cap, liquid volume and named mouth. | Distinct lighter flow, small splash and carbonation; cap/volume reset correctly. |
+| Mixing tool and scraper | Runtime spoon and kit scraper. | Tool contacts and gathers the mixture; dry flour, wet patches, clumps and dough progress continuously. |
+| Dough and hands | Deformed runtime dough and an existing licensed hand rig. | Cohesive stylised shapes; approach, gentle press, fold and release; no hovering at contact. |
+| Thickness guide and cutter | Project-authored guide and cutter. | Readable controlled thickness and cutter size; each cut leaves a matching hole and moves a round to the tray. |
+| Tray and oven | Runtime geometry and loading/baking sequence. | Common style, clear loading/door/rack movement, progressive rise and colour. Use a mitt if a hand touches the hot tray. |
+| Baked scone and crumb | Runtime crust and porous cut face. | Recognisable scone, readable irregular pores, useful close-up and qualitative treatment explanation. |
+| Science Vision | Conceptual network and educational explanation. | Clear conceptual label; retain the distinction between hydration, working, gas generation, retention and setting. |
+| Feedback and sound | Interface state and optional procedural or licensed sound. | Meaningful feedback for actions; sound starts muted and never carries essential information alone. |
 
-### Ingredients and measuring
+## Shared motion contract
 
-- [x] **Flour packet and dry measuring cup.** The labelled pouch and marked dry cup are on the bench. The cup tilts and the flour stream follows its lip.
-- [x] **Thickened cream carton and measuring jug.** The labelled carton pours from its named spout, with the marked jug beside the bowl. Cream coverage and coating remain visual review items.
-- [x] **Lemonade bottle and measuring jug.** The labelled bottle has a removable cap and visible liquid level. Its translucent stream, splash and bubbles use the same bowl and measuring jug as the cream stage.
-- [x] **Glass mixing bowl.** The aqua bowl is in the scone bench. Check visibility through the glass as new ingredient effects are added.
+An action should define its initial state, approach, contact/impact, consequence and settled state. The same final food state must result with full or reduced motion. Reset restores container fills, caps, tools, food, camera and action locks.
 
-### Mixing, kneading and cutting
+Keep named attachment points for spouts, lips and tool contact when useful. Streams track their source; particles stay within the relevant work area; camera changes follow the food. Synchronise hand movement and dough deformation. Use authored motion rather than adding a costly physical solver without a demonstrated need.
 
-- [ ] **Mixing utensil and scraper.** The mint scraper is attached to the transfer animation. Refine spoon and scraper contact against the bowl and dough.
-- [ ] **Food states.** Refine dry flour, wet patches, clumps, cohesive dough, the flattened sheet and the leftover scraps.
-- [ ] **Hands and cuff.** Style the existing rig and cuff. Pose grips for pouring, mixing, scraping and cutting, and check contact during the gentle press and fold.
-- [ ] **Shaping and cutting tools.** The 2.5 cm guide and mint-rimmed 6 cm cutter are in the scene. Review the guide against the shaped dough and verify the existing cut positions and tray clearance.
+Use distinct motion profiles for dairy and lemonade. The separate milk example remains a reusable demonstration, while the scone recipe uses thickened cream. Glass and liquid appearances must remain readable together.
 
-### Baking and inspection
+## Asset authoring and provenance
 
-- [ ] **Oven and loading props.** Refine the oven shell, hinged door, handle, rack and tray. Include a mitt if hands are shown handling the hot tray.
-- [ ] **Raw-to-baked scones.** Refine the rising dough, lightly cracked crust and progressive browning.
-- [ ] **Crumb close-up.** Refine the split scone and irregular pores. Keep the cutaway illustrative and pair it with the qualitative treatment explanation.
+- Prefer project-authored simple geometry or Blender models with intentional facets and bevels.
+- Keep consistent units, scale and origins. Verify objects together from the actual browser camera.
+- Add surface detail only when visible and useful. Avoid mixing highly realistic maps with otherwise flat stylised forms.
+- Record source, author, licence, modifications and runtime path in [ASSET_REGISTER.md](ASSET_REGISTER.md).
+- Measure exported geometry and the complete scene against [PERFORMANCE_BUDGET.md](PERFORMANCE_BUDGET.md).
 
-### Shared scene assets
-
-- [x] **Worktop material.** The locally packaged wood colour, normal and roughness maps are in use.
-- [ ] **Lighting and camera presets.** Check the bench, oven and crumb views with the finished props, including labels, glass reflections and contact shadows.
-- [ ] **Audio if included.** Source or record short pour, stir, cutter, tray and oven-door sounds. Register rights and verify mute.
-
-The milk bottle and pour remain a separate reusable demonstration. The ingredient kit establishes the shared look for unbranded packaging, labels and pour attachments.
-
-## Existing animation coverage
-
-| Animation | Models and materials | Motion and effects | Current coverage |
-| --- | --- | --- | --- |
-| Milk demonstration | Blue glass milk bottle, mint cap, navy foot accent, visible milk volume, glass mixing bowl | Uncap, tilt from named mouth, stream, splash droplets, ripples, pool and lower liquid level | Styled assets and separate browser preview |
-| Flour | Self-raising flour packet or scoop, glass bowl, flour pile | Tilt and return, falling grains, dust, growing pile | Bowl and flour effect available. Add the container and its handling. |
-| Thickened cream | Cream carton or jug with distinct label and spout, glass bowl | Opaque ribbon, pooling and coating flour | Existing measuring jug and pour. Restyle the container and refine coating behaviour. |
-| Lemonade | Transparent lemonade bottle with a distinct closure and label, glass bowl | Thin stream, splash, carbonation and settle | Existing measuring jug and pour. Add a dedicated bottle and refine bubbles. |
-| Mixing and transfer | Wooden spoon or spatula, glass bowl, worktop, flour/liquid/clump/dough surface states | Stir, gather, scrape and transfer to the bench | Existing sequence. Refine tool contact and carry the style through the utensil and dough surfaces. |
-| Knead and shape | Rigged hand, cuff, dough, bench guide | Contact, press, fold and pat to 2.5 cm | Existing rig and motion. Review hand and cuff style with the updated bowl and props. |
-| Cut and place | 6 cm cutter, dough sheet, rounds, tray | Press, lift, leave a matching cut and place each round | Existing sequence. Round off tool and tray edges to suit the shared style. |
-| Bake and inspect | Oven, hinged door, rack, tray, raw rounds, baked scones and cut crumb | Load, close, rise, brown, unload and frame cut face | Existing sequence. Refine accessory shapes and food finish in the shared style. |
-
-Record each finished model, source, licence and runtime path in the [asset register](ASSET_REGISTER.md). Compare stills of props together, then check each effect mid-action and at rest on the [completion run sheet](SCONE_RUN_SHEET.md).
+Review stills and motion of each action using [SCONE_RUN_SHEET.md](SCONE_RUN_SHEET.md). Asset existence, generation-script success and test screenshots that merely differ are not sufficient visual evidence.

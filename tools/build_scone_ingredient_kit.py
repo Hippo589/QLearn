@@ -1,13 +1,16 @@
 """Build the scone ingredient props as independent nodes in one GLB."""
 import math
+import sys
 from pathlib import Path
 import bpy
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
+low_poly = "low-poly" in sys.argv
 
 
 def material(name, colour, roughness=0.37, transmission=0):
     mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
     shader = mat.node_tree.nodes.get("Principled BSDF")
     shader.inputs["Base Color"].default_value = (*colour, 1)
     shader.inputs["Roughness"].default_value = roughness
@@ -45,13 +48,13 @@ def box(parent, name, at, size, mat, radius):
     obj.dimensions = size
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     bevel = obj.modifiers.new("Rounded edges", "BEVEL")
-    bevel.width, bevel.segments = radius, 3
+    bevel.width, bevel.segments = radius, 1 if low_poly else 3
     obj.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
     return obj
 
 
 def lathe(parent, name, profile, mat, at=(0, 0, 0)):
-    count = 72
+    count = 20 if low_poly else 72
     vertices = [(r * math.cos(i * math.tau / count), r * math.sin(i * math.tau / count), h)
                 for r, h in profile for i in range(count)]
     faces = []
@@ -66,7 +69,7 @@ def lathe(parent, name, profile, mat, at=(0, 0, 0)):
     bpy.context.collection.objects.link(obj)
     finish(obj, name, parent, mat).location = at
     for polygon in data.polygons:
-        polygon.use_smooth = True
+        polygon.use_smooth = not low_poly
     return obj
 
 
@@ -94,7 +97,7 @@ cup_profile = [(0.001, 0.002), (0.029, 0.002), (0.033, 0.005), (0.039, 0.052),
 lathe(cup, "Aqua cup body", cup_profile, aqua)
 lathe(cup, "Navy cup rim", [(0.040, 0.056), (0.0405, 0.058), (0.040, 0.060), (0.036, 0.060)], navy)
 box(cup, "Mint dry cup handle", (-0.053, 0, 0.041), (0.049, 0.018, 0.008), mint, 0.0035)
-label(cup, "Dry measure", "1 CUP", (0, -0.039, 0.043), 0.009, navy)
+label(cup, "Dry measure", "FLOUR" if low_poly else "1 CUP", (0, -0.039, 0.043), 0.009, navy)
 lathe(cup, "FlourVolume", [(0.001, 0.008), (0.029, 0.008), (0.035, 0.052), (0.001, 0.052)], paper)
 empty("CupLip", cup, (0.035, 0, 0.058))
 
@@ -139,5 +142,5 @@ guide = empty("ThicknessGuide")
 box(guide, "Aqua 25 mm reference block", (0, 0, 0.0125), (0.029, 0.023, 0.025), blue, 0.003)
 label(guide, "Guide marking", "2.5 cm", (0, -0.0117, 0.013), 0.006, navy)
 
-output = Path.cwd() / "public" / "assets" / "scone-ingredient-kit.glb"
+output = Path.cwd() / "public" / "assets" / ("low-poly-ingredient-kit.glb" if low_poly else "scone-ingredient-kit.glb")
 bpy.ops.export_scene.gltf(filepath=str(output), export_format="GLB")

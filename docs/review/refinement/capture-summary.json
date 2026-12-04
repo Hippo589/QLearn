@@ -1,0 +1,373 @@
+{
+  "createdAt": "2026-12-04T03:20:34.345Z",
+  "viewport": {
+    "width": 1440,
+    "height": 1500
+  },
+  "method": "Deterministic Playwright clock; actual UI Pause/Resume controls expose sharp stills. Full canvas is scrolled inside the viewport before each page-clipped capture. Not a performance measurement.",
+  "content": "Prediction reasons are demonstration text. Model-observation, actual-practical-evidence and overall-explanation fields are left blank.",
+  "captures": [
+    {
+      "file": "initial-overview.png",
+      "selector": "viewport",
+      "canvasFullyVisible": true
+    },
+    {
+      "file": "initial-bench.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 414.859375,
+        "width": 855.53125,
+        "height": 670.828125
+      }
+    },
+    {
+      "file": "flour.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.5,
+      "actualProgress": 0.5,
+      "durationMs": 2000
+    },
+    {
+      "file": "cream.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.46,
+      "actualProgress": 0.46,
+      "durationMs": 2400
+    },
+    {
+      "file": "lemonade.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.5,
+      "actualProgress": 0.5,
+      "durationMs": 2100
+    },
+    {
+      "file": "mixing.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.48,
+      "actualProgress": 0.48,
+      "durationMs": 2400
+    },
+    {
+      "file": "transfer.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.52,
+      "actualProgress": 0.52,
+      "durationMs": 1600
+    },
+    {
+      "file": "press.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.36,
+      "actualProgress": 0.36,
+      "durationMs": 1700
+    },
+    {
+      "file": "fold-lift.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.6,
+      "actualProgress": 0.6,
+      "durationMs": 1700
+    },
+    {
+      "file": "fold.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.68,
+      "actualProgress": 0.6805882352941176,
+      "durationMs": 1700
+    },
+    {
+      "file": "fold-075.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.75,
+      "actualProgress": 0.7505882352941177,
+      "durationMs": 1700
+    },
+    {
+      "file": "fold-080.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.8,
+      "actualProgress": 0.8005882352941176,
+      "durationMs": 1700
+    },
+    {
+      "file": "fold-084.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.84,
+      "actualProgress": 0.8405882352941176,
+      "durationMs": 1700
+    },
+    {
+      "file": "fold-088.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.88,
+      "actualProgress": 0.8805882352941177,
+      "durationMs": 1700
+    },
+    {
+      "file": "fold-090.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.9,
+      "actualProgress": 0.9,
+      "durationMs": 1700
+    },
+    {
+      "file": "fold-092.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.92,
+      "actualProgress": 0.9205882352941176,
+      "durationMs": 1700
+    },
+    {
+      "file": "fold-094.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.94,
+      "actualProgress": 0.94,
+      "durationMs": 1700
+    },
+    {
+      "file": "fold-098.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.98,
+      "actualProgress": 0.9805882352941176,
+      "durationMs": 1700
+    },
+    {
+      "file": "shaping.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.52,
+      "actualProgress": 0.52,
+      "durationMs": 1700
+    },
+    {
+      "file": "cutting.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.46,
+      "actualProgress": 0.46,
+      "durationMs": 3800
+    },
+    {
+      "file": "oven-loading.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.24,
+      "actualProgress": 0.24,
+      "durationMs": 9000
+    },
+    {
+      "file": "baking.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.49,
+      "actualProgress": 0.49,
+      "durationMs": 9000
+    },
+    {
+      "file": "knife-descending.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.885,
+      "actualProgress": 0.885,
+      "durationMs": 9000
+    },
+    {
+      "file": "slicing.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.905,
+      "actualProgress": 0.9051111111111111,
+      "durationMs": 9000
+    },
+    {
+      "file": "split.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 409.859375,
+        "width": 855.53125,
+        "height": 679.828125
+      },
+      "requestedProgress": 0.947,
+      "actualProgress": 0.947,
+      "durationMs": 9000
+    },
+    {
+      "file": "crumb-front.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 414.859375,
+        "width": 855.53125,
+        "height": 670.828125
+      }
+    },
+    {
+      "file": "crumb-left.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 414.859375,
+        "width": 855.53125,
+        "height": 670.828125
+      }
+    },
+    {
+      "file": "crumb-right.png",
+      "selector": "canvas",
+      "clip": {
+        "x": 61,
+        "y": 414.859375,
+        "width": 855.53125,
+        "height": 670.828125
+      }
+    },
+    {
+      "file": "comparison-cards.png",
+      "selector": "#comparison-cards",
+      "clip": {
+        "x": 86.5,
+        "y": 397.25,
+        "width": 1267,
+        "height": 705.671875
+      }
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "failedRequests": [],
+  "buildIndexSha256": "3652dcdaf264ad0d20bc539ffcae83ca5fb3372de496da58ecc81e41c60607b3",
+  "browser": "158.0.8127.0",
+  "finalTrialRows": 3,
+  "actualEvidenceBlank": true,
+  "success": true
+}

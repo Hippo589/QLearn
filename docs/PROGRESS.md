@@ -1,5 +1,65 @@
 # Progress
 
+## 4 December 2026 · observation and cooking refinement
+
+### Implemented
+
+Extended the low-poly scone slice with pause/resume, normal and half-speed playback, replay of the last cooking action, and front/left/right inspection. Playback holds the investigation lock and replay restores the prior settled scene without adding kneads or records. Native printing pauses only a currently moving action and resumes only the clip it paused; an existing learner pause remains in place. WebGL loss during replay retains the notebook and educational route.
+
+Added three permanent treatment cards, optional prediction reasons, model-observation notes, separate actual-practical-evidence notes and an overall explanation. The notebook prints independently of the original blank preparation sheet. Notes survive another trial and repeated treatment records; full reset clears notes and the hidden print snapshot. Entries remain in the current tab, with a reminder to print before closing or resetting.
+
+Refined the dough's retained fold seam and cohesion, shared skinned hand grips, removed-cap placement, padded oven mitts, raw-to-baked round shape and same-size cut halves. The plate moves into place at its final size, and a spatula supports the inspection scone. The bake/inspection animation allows more time for removal and slicing; its caption explicitly distinguishes inspection after cooling. Paused and settled scenes render more sharply than the adaptive moving scene. Static kitchen surfaces use simpler lighting while food and utensils keep their existing materials.
+
+### Visual defects found during verification
+
+The final still review caught the stirring hand facing upwards along the spoon, with its sleeve entering the bowl. Reversing and repositioning the grip put the fingers down the shaft and the sleeve above the bowl. A clearer knife sample established that the blade was hidden in a previously selected deep-cut frame, rather than missing. The complete-batch recording was then sampled through knead, oven and split phases. It exposed an upright, jagged wall where a rotating closed dough mesh folded into itself. Replacing that rotation with a bounded lift-and-forward deformation kept the underside anchored and the dough closed. All three corrected knead cycles were checked in the final recording at 0.125-second intervals. The inspection return test also exposed an invalid negative screenshot clip. The helper now captures the entire visible canvas, completes queued WebGL drawing and preserves the exact front-view comparison; the corrected full suite passed. The original unsaved mismatch does not establish a precise compositor cause. Final evidence and results are recorded in [the refinement register](REFINEMENTS.md) and [review gallery](review/refinement/README.md).
+
+### Verification and delivery
+
+The final production build passed **18 browser checks**, with **0 failures, 0 flaky results and 9 optional original-source tests skipped**, in **110.020 seconds**. The corrected capture helper keeps the full canvas in view and the front-view return still passes exact PNG equality. The final visual record includes 29 sharp phase captures and the complete real-time three-knead recording.
+
+The isolated software-rendered measurement completed all 12 actions with no browser errors, failed requests or external requests. Scene readiness was **1,266.3 ms**. The active interval mean was **39.67 ms / 25.21 fps**, with a 33.3 ms median, 83.3 ms 95th percentile and 833.3 ms maximum sampled interval. Maximum scene cost was **48,516 triangles and 74 draw calls**. The 19-file website totals **2,793,550 bytes**, with measured manifest SHA-256 `ba74bd9946868211807b304e2795dd00bad9127c37b75b5b830258954cdab265`. A 791 × 671 displayed canvas used a 0.65 moving render scale and 1.0 settled scale on this SwiftShader host. **The sustained 30 fps target remains open.** These results do not establish school-device performance.
+
+The provisional archive's 27 manifest payload entries and all 28 checksum entries verified. All 19 website files matched the measured build. Its extracted Node launcher served the expected resource types and completed a 12-action batch, replay and three-view inspection, one record and reset, with zero browser errors or external requests. Actual practical evidence and the original worksheet cells remained blank. The delivered archive is generated from the clean published revision and checked for identical website and launcher hashes; its revision and checksum are recorded in its provenance and sidecar. See [package verification](review/refinement/package-verification.json).
+
+Historical results below remain specific to the preceding candidate. Direct drag gestures and the other eight simulators are outside this refinement pass. Educator acceptance, representative-device performance and actual QLearn delivery remain external gates.
+
+## 4 December 2026
+
+### Low-poly candidate and environment
+
+Continued from remote `main` at `1808737` on the isolated `feat/low-poly-scone-lab` branch. The roadmap and acceptance rules are committed as `d06f1d1`; the application and tests as `2f41186`. Later evidence and packaging-documentation commits leave the measured website files unchanged. No changes were made to the user's local VS Code folder or to a deployed QLearn course.
+
+- Current environment: Linux x64, Node 24.22.3, npm 11.19.1, Blender 4.3.2 and Chromium 158.0.8127.0 with ANGLE SwiftShader. Installed the pinned project dependencies with `npm ci` and exported the new GLBs in Blender.
+- The system Chromium wrapper lacked a binary and the normal Playwright download returned HTTP 403. A task-local `@sparticuz/chromium@158.0.0` package supplied the test browser through the available npm tooling. It is not a project runtime dependency.
+- Read the authorised original Simulator 02 outside the checkout and restored missing educational context. No private originals, local paths or source screenshots are included in the public candidate.
+
+### Implemented and visually reviewed
+
+Rebuilt the workbench in the agreed intentional low-poly style: faceted aqua bowl, matching ingredient containers, tiled kitchen, board, tools, two articulated hands, tray and oven. Flour has grains, dust and accumulation; cream and lemonade have distinct flow, impact, coating and bubble effects. Mixing gathers clumps into dough; transfer uses a scraper; kneading shows contact, press, stretch and fold. Shaping, matching cutter holes, supported rounds, oven loading, progressive rise/browning and a continuous split-scone inspection complete the sequence.
+
+Added camera framing for kneading, baking and crumb, optional synthesised sound (off initially), reduced-motion control and stage-aware Science Vision. Preserved 3/10/20 exact kneads, predictions, sorted comparison records, preparation checks, printable blank observations and all seven mystery decisions. Numerical case measurements are explicitly fictional. No teacher preview is present. The crumb geometry remains illustrative and shared across treatments; practical measurements are still collected by students.
+
+Reviewed actual browser stills and the approximately 31-second full-motion recording in [review evidence](review/README.md). Corrected floating hand contact, an obscured fold, small close-ups, duplicated inspection food, action-label regression, loading/context-loss races and resize pose jumps. Static geometry batching, instanced clumps and skinned hands reduced rendering overhead without changing the intended poses.
+
+### Final verification and local delivery
+
+| Check | Result |
+| --- | --- |
+| Production build and regression suite | **12 passed, 9 opt-in source tests skipped, 0 failed, 0 flaky**, 77.15 seconds. |
+| Original Simulator 02 baseline | **1 passed**, separately in 6.38 seconds. Originals 03–10 were not reverified in this environment. |
+| Nested offline route | Complete workflow at `/qlearn-proof/`, with external requests blocked. |
+| Input and resilience | All treatments, reset, rapid input, keyboard, narrow touch workflow, delayed graphics, resize, WebGL loss, reduced motion, sound controls, print and learning checks passed. |
+| Rendering measurement | Draw calls reduced from 168 to 75; interval-derived average improved from 14.49 to **24.93 fps** on the software renderer. Maximum 40,932 triangles; scene ready in 1,045.6 ms. |
+| Website size and identity | **2,769,097 bytes**, 19 website files. Every packaged website file matched the final performance report's SHA-256. Website manifest fingerprint: `3f0109f935f2ffb39e35b0663f2efaa69b0079c9c99edddfc4fdd15f15233e1a`. |
+| Extracted archive | Verified all 27 payload entries and checksum list. The bundled Node server served HTML, JS, CSS, GLB and licence resources with matching sizes. Browser completed 12 actions, recorded a three-knead trial and reset, with no page errors, failed requests or external requests. Python and POSIX launcher syntax checked separately. |
+
+The release tool rebuilds production output and packages the whole website, asset provenance, integrity manifest and local launchers. The Windows launcher uses the existing Node installation; no npm installation, paid service or Cloudflare account is required to run the extracted review copy. The final archive is generated from a clean committed revision and its integrity is checked before handover. See [verification details](TEST_REGISTER.md), [package evidence](review/package-verification.json) and [delivery instructions](DELIVERY.md).
+
+### Acceptance still open
+
+The software-rendered average does **not** meet the sustained 30 fps target. Educator visual/scientific review, representative student-device performance and the actual authorised QLearn delivery route remain unverified. These gates are explicit in [the task register](TASKS.md). Simulators 03–10 remain behind acceptance of the scone slice. Local implementation and verification are complete for this candidate; classroom acceptance is not being inferred from local tests.
+
 ## 3 December 2026
 
 ### Environment audit

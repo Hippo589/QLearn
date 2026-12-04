@@ -1,0 +1,196 @@
+{
+  "verifiedAt": "2026-12-04T03:26:33.763Z",
+  "scope": "Provisional archive validation before the final clean publication. This verifies the supplied archive, measured website bytes and launcher identities; it does not claim that its revision is the final published commit.",
+  "acceptance": "Local integrity and browser smoke checks only. Educator, representative-device and authorised QLearn acceptance remain separate.",
+  "archive": "qlearn-scones-review-29dbf510-0481302eaeec.zip",
+  "integrity": {
+    "result": "passed",
+    "archive_sha256": "4b49bc4e521cc56a5df276ada9314c137730167d7ec840a4c346f1b566e235b0",
+    "archive_bytes": 1379753,
+    "archive_sidecar_verified": true,
+    "zip_crc_verified": true,
+    "payload_files_verified": 27,
+    "checksum_entries_verified": 28,
+    "website_files_verified": 19,
+    "website_bytes": 2793550,
+    "website_matches_measured_build": true,
+    "measured_at": "2026-12-04T03:24:43.647Z",
+    "measured_report_sha256": "6d87a496758ddefe4f349195403a76024a3a149865c99bec0173ce9254966b2f",
+    "measured_manifest_sha256": "ba74bd9946868211807b304e2795dd00bad9127c37b75b5b830258954cdab265",
+    "website_files_sha256": "a50c1972dc682f38cc057c89c02c7d74488484f28d6b77f85d2ccec517eccf94",
+    "website_files": {
+      "site/.vite/license.md": {
+        "bytes": 1187,
+        "sha256": "5d90faec51c55192c5b1e3fa66212052ce4dd057a118b2257e9224cc7a051f97"
+      },
+      "site/assets/RoomEnvironment-C8aH5hWW.js": {
+        "bytes": 661882,
+        "sha256": "0a6eebb34ee2c87b25ae370d28c5a7b50f2276c43f0b05a4f2df1bbb320e10b5"
+      },
+      "site/assets/bench-DyrTvJO3.js": {
+        "bytes": 36385,
+        "sha256": "d8e0cd44173c801853d89384b37ea1c2e2d27c3e3ebb0c5c3404b04d2705634b"
+      },
+      "site/assets/glass-mixing-bowl.glb": {
+        "bytes": 171156,
+        "sha256": "76a5b7d1978361c418f416ead4542558ec30fc670f3bf046831a82c2e8e62ee3"
+      },
+      "site/assets/index-DWNbrYaj.js": {
+        "bytes": 29017,
+        "sha256": "c463fc232b87dc610cc7b57708ba0b2d7fbee2a152d0909e6b70328f319e1b67"
+      },
+      "site/assets/low-poly-bowl.glb": {
+        "bytes": 72460,
+        "sha256": "f18268ef5c93c08a12f894191e54ea4efe244cdab22a58fab81cdda3ef642e4e"
+      },
+      "site/assets/low-poly-ingredient-kit.glb": {
+        "bytes": 212532,
+        "sha256": "6256f84682036124bb29f79165b33ce4d0c9f2d1de230b310c261efc67a74e32"
+      },
+      "site/assets/milk-bottle.glb": {
+        "bytes": 140480,
+        "sha256": "fc8b12b153e99c058706eb2b4d3a4d8e5826f69a83d935c46ab5ceaefd7a4c09"
+      },
+      "site/assets/milk-preview-C02U154l.js": {
+        "bytes": 4917,
+        "sha256": "4b8a68ace4d48a9926d18205e8cd4e659df53426e40795765b77561bc5a2990e"
+      },
+      "site/assets/posable-hand.glb": {
+        "bytes": 506696,
+        "sha256": "4e9a6219f4147f80fbd29cd4c349e1ae1d59d436d81822a0da8247984cb2d4e9"
+      },
+      "site/assets/scone-ingredient-kit.glb": {
+        "bytes": 257548,
+        "sha256": "12e2baca01e7bcec67dfd9360a9567efe774154c1b8307b88996708d499c360a"
+      },
+      "site/assets/stainless-mixing-bowl.glb": {
+        "bytes": 162452,
+        "sha256": "e0c66e3fda90ba02157ac2416b1006261bb3a1e5b731a1593b925c123a24e3bb"
+      },
+      "site/assets/style-CKwoH2-M.js": {
+        "bytes": 670,
+        "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f"
+      },
+      "site/assets/style-DHFDpSmn.css": {
+        "bytes": 18159,
+        "sha256": "4416f6826b372f7b7194dc3f3a1ba0afb8b9ced13786183eda567ac20ee7869a"
+      },
+      "site/assets/table-colour.jpg": {
+        "bytes": 215573,
+        "sha256": "460dd08d240f4a1f02982415048c3c5c200f385db212da18dc7e2df68bf4d0be"
+      },
+      "site/assets/table-normal.jpg": {
+        "bytes": 51927,
+        "sha256": "9bf7ddf5721e225c20290f1772ae37f9bdfd49658f6d458259eb794e2149d3cf"
+      },
+      "site/assets/table-roughness.jpg": {
+        "bytes": 237261,
+        "sha256": "a2ca9ae89dfe7b8e2e5e92f0aa43467845417de8a50205b5852ef0d57c7624f9"
+      },
+      "site/index.html": {
+        "bytes": 12321,
+        "sha256": "3652dcdaf264ad0d20bc539ffcae83ca5fb3372de496da58ecc81e41c60607b3"
+      },
+      "site/milk-preview.html": {
+        "bytes": 927,
+        "sha256": "44cda273745d11f43addd5cf26c7a702df460b0ba4d20e37436bdaae92dca386"
+      }
+    },
+    "launcher_files": {
+      "serve.mjs": {
+        "bytes": 4638,
+        "sha256": "72d4b89d42feef9a6bbf579fb6680ecc99821946be11c194904e6e7011d2a4eb"
+      },
+      "serve.py": {
+        "bytes": 1440,
+        "sha256": "048b5bc7eb2b739b16bfc07627d63f6ac2dbeb38caa29186a420b6b29274c004"
+      },
+      "start-windows.cmd": {
+        "bytes": 463,
+        "sha256": "88b6f76cb77bd5acf1ee410b322a9fde482aed6b65fd6a5b7dc5dcfdf0a2fa01"
+      },
+      "start-macos.command": {
+        "bytes": 357,
+        "sha256": "9351752f47b4462ff1e19cd85e626a2a7542b9988bd782ca86fd46cfdde526e8"
+      },
+      "start-linux.sh": {
+        "bytes": 357,
+        "sha256": "9351752f47b4462ff1e19cd85e626a2a7542b9988bd782ca86fd46cfdde526e8"
+      }
+    },
+    "launcher_files_sha256": "c1b38adedd5b4da112b43047c24e327406eecbb2f04fae3b0f1a5e8b684189d5",
+    "provenance_revision": "29dbf5106f0d9531239fbc8104259d9950068a4f",
+    "source_worktree_dirty": true,
+    "provenance_status": "classroom-review-candidate",
+    "source_sha256": "c022e10eabe80798cef42c64fc2a5b46269275d2c71f0d58c381825575e7d6f7"
+  },
+  "browser": {
+    "launcher": "Bundled Node serve.mjs",
+    "reducedMotion": true,
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "resources": [
+      {
+        "path": "index.html",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 12321,
+        "sha256": "3652dcdaf264ad0d20bc539ffcae83ca5fb3372de496da58ecc81e41c60607b3"
+      },
+      {
+        "path": "assets/index-DWNbrYaj.js",
+        "status": 200,
+        "contentType": "text/javascript; charset=utf-8",
+        "bytes": 29017,
+        "sha256": "c463fc232b87dc610cc7b57708ba0b2d7fbee2a152d0909e6b70328f319e1b67"
+      },
+      {
+        "path": "assets/style-DHFDpSmn.css",
+        "status": 200,
+        "contentType": "text/css; charset=utf-8",
+        "bytes": 18159,
+        "sha256": "4416f6826b372f7b7194dc3f3a1ba0afb8b9ced13786183eda567ac20ee7869a"
+      },
+      {
+        "path": "assets/low-poly-bowl.glb",
+        "status": 200,
+        "contentType": "model/gltf-binary",
+        "bytes": 72460,
+        "sha256": "f18268ef5c93c08a12f894191e54ea4efe244cdab22a58fab81cdda3ef642e4e"
+      },
+      {
+        "path": ".vite/license.md",
+        "status": 200,
+        "contentType": "text/plain; charset=utf-8",
+        "bytes": 1187,
+        "sha256": "5d90faec51c55192c5b1e3fa66212052ce4dd057a118b2257e9224cc7a051f97"
+      }
+    ],
+    "actionsCompleted": 12,
+    "pageErrors": [],
+    "failedRequests": [],
+    "externalRequests": [],
+    "browserVersion": "158.0.8127.0",
+    "serverRuntime": "Node v24.22.3",
+    "replay": {
+      "after": "First knead",
+      "stateUnchanged": true,
+      "addedKneads": 0,
+      "addedRecords": 0
+    },
+    "inspectionViews": [
+      "front",
+      "left",
+      "right"
+    ],
+    "recordedTrials": 1,
+    "actualPracticalEvidenceBlank": true,
+    "blankPracticalWorksheetCells": 15,
+    "resetVerified": true,
+    "result": "passed"
+  },
+  "archiveStatus": "Provisional archive includes uncommitted working-tree changes. The provenance revision alone does not identify its full source.",
+  "result": "passed"
+}

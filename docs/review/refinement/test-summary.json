@@ -1,0 +1,318 @@
+{
+  "measuredAt": "2026-12-04T03:21:30.577Z",
+  "purpose": "Final production refinement regression after spoon-grip, fold-deformation and full-canvas capture corrections. Local verification, not classroom acceptance.",
+  "environment": {
+    "platform": "Linux x64",
+    "browser": "Chromium 158.0.8127.0",
+    "renderer": "ANGLE SwiftShader software rendering"
+  },
+  "stats": {
+    "startTime": "2026-12-04T03:21:30.577Z",
+    "duration": 110020.065,
+    "expected": 18,
+    "skipped": 9,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "sourceBaselines": "Nine optional original-source tests skipped in this run. Original Simulator 02 was checked separately for the initial candidate; see ../../TEST_REGISTER.md.",
+  "checks": [
+    {
+      "name": "runs all treatments with explicit kneads and resets the comparison",
+      "file": "investigation.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 7782
+        }
+      ]
+    },
+    {
+      "name": "renders every cooking stage with the internet blocked",
+      "file": "investigation.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 4221
+        }
+      ]
+    },
+    {
+      "name": "the controls work at mobile width when WebGL is unavailable",
+      "file": "investigation.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 325
+        }
+      ]
+    },
+    {
+      "name": "animates a full batch and prevents overlapping actions",
+      "file": "investigation.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 42062
+        }
+      ]
+    },
+    {
+      "name": "checks practical variables, controls, print and the seven mystery decisions",
+      "file": "investigation.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 3981
+        }
+      ]
+    },
+    {
+      "name": "gates model reveal and replaces repeated treatments in sorted order",
+      "file": "investigation.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 3586
+        }
+      ]
+    },
+    {
+      "name": "milk bottle pours into the bowl, then resets without external assets",
+      "file": "milk-preview.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 3890
+        }
+      ]
+    },
+    {
+      "name": "original simulation 10 behaviour",
+      "file": "originals.spec.js",
+      "status": "skipped",
+      "results": [
+        {
+          "status": "skipped",
+          "durationMs": 46
+        }
+      ]
+    },
+    {
+      "name": "original simulation 02 behaviour",
+      "file": "originals.spec.js",
+      "status": "skipped",
+      "results": [
+        {
+          "status": "skipped",
+          "durationMs": 57
+        }
+      ]
+    },
+    {
+      "name": "original simulation 03 behaviour",
+      "file": "originals.spec.js",
+      "status": "skipped",
+      "results": [
+        {
+          "status": "skipped",
+          "durationMs": 57
+        }
+      ]
+    },
+    {
+      "name": "original simulation 04 behaviour",
+      "file": "originals.spec.js",
+      "status": "skipped",
+      "results": [
+        {
+          "status": "skipped",
+          "durationMs": 44
+        }
+      ]
+    },
+    {
+      "name": "original simulation 05 behaviour",
+      "file": "originals.spec.js",
+      "status": "skipped",
+      "results": [
+        {
+          "status": "skipped",
+          "durationMs": 92
+        }
+      ]
+    },
+    {
+      "name": "original simulation 06 behaviour",
+      "file": "originals.spec.js",
+      "status": "skipped",
+      "results": [
+        {
+          "status": "skipped",
+          "durationMs": 66
+        }
+      ]
+    },
+    {
+      "name": "original simulation 07 behaviour",
+      "file": "originals.spec.js",
+      "status": "skipped",
+      "results": [
+        {
+          "status": "skipped",
+          "durationMs": 60
+        }
+      ]
+    },
+    {
+      "name": "original simulation 08 behaviour",
+      "file": "originals.spec.js",
+      "status": "skipped",
+      "results": [
+        {
+          "status": "skipped",
+          "durationMs": 69
+        }
+      ]
+    },
+    {
+      "name": "original simulation 09 behaviour",
+      "file": "originals.spec.js",
+      "status": "skipped",
+      "results": [
+        {
+          "status": "skipped",
+          "durationMs": 57
+        }
+      ]
+    },
+    {
+      "name": "pause, resume and half-speed replay preserve the completed knead and food state",
+      "file": "refinements.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 4720
+        }
+      ]
+    },
+    {
+      "name": "WebGL loss during replay retains the notebook and reports a stopped replay",
+      "file": "refinements.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 4269
+        }
+      ]
+    },
+    {
+      "name": "three treatment cards retain reasons and separate notes across repeats and the next trial",
+      "file": "refinements.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 5154
+        }
+      ]
+    },
+    {
+      "name": "notebook printing keeps model notes separate and leaves the practical sheet blank",
+      "file": "refinements.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 3442
+        }
+      ]
+    },
+    {
+      "name": "inspection presets change the view without changing the batch or recording another trial",
+      "file": "refinements.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 4322
+        }
+      ]
+    },
+    {
+      "name": "comparison notes and inspection controls fit a narrow touch screen",
+      "file": "refinements.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 3010
+        }
+      ]
+    },
+    {
+      "name": "delayed graphics cannot lose the prediction or advance an invisible batch",
+      "file": "reliability.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 2822
+        }
+      ]
+    },
+    {
+      "name": "rapid input cannot duplicate a knead and resizing preserves the active action",
+      "file": "reliability.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 5466
+        }
+      ]
+    },
+    {
+      "name": "motion, mute and Science Vision controls remain independent of the investigation",
+      "file": "reliability.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 3075
+        }
+      ]
+    },
+    {
+      "name": "losing WebGL retains the educational state and enables the text route",
+      "file": "reliability.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 3175
+        }
+      ]
+    },
+    {
+      "name": "touch completes a narrow-layout batch with reduced motion",
+      "file": "reliability.spec.js",
+      "status": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "durationMs": 2917
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

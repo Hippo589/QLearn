@@ -46,6 +46,8 @@
             <option>Moderately firm</option>
             <option>Tougher</option>
           </select>
+          <div class="prediction-reason-field"><label for="prediction-reason">Why do you predict this? (optional)</label>
+            <textarea id="prediction-reason" rows="2" maxlength="600" placeholder="I predict this because…"></textarea></div>
         </form>
         <div class="step-meter"><p id="step-number"></p><progress id="stage-progress" max="10" value="0" aria-label="Cooking stages completed"></progress></div>
         <h2 id="step-title"></h2>
@@ -54,6 +56,17 @@
         <div class="actions"><button id="advance"></button><button id="reveal">Reveal model outcome</button><button id="retry-model" hidden>Try another treatment</button><button id="reset">Reset investigation</button></div>
         <p id="announcement" role="status"></p>
       </section>
+    </div>
+    <div class="playback-toolbar" aria-label="Animation playback">
+      <div class="playback-buttons"><button id="pause-action" type="button" disabled>Pause animation</button><button id="replay-action" type="button" disabled>Replay last action</button></div>
+      <label for="playback-speed">Playback speed<select id="playback-speed"><option value="1">Normal</option><option value="0.5">Slow</option></select></label>
+      <p id="playback-note" class="small-note">Replay revisits the animation without adding kneads or changing your trial.</p>
+    </div>
+    <div id="inspection-controls" class="inspection-controls" role="group" aria-label="Inspect the baked scone" hidden>
+      <p><strong>Inspect the crumb</strong><span class="small-note">View the same illustrative scone from three angles.</span></p>
+      <button type="button" data-inspection="front" aria-pressed="true">Front view</button>
+      <button type="button" data-inspection="left" aria-pressed="false">Left view</button>
+      <button type="button" data-inspection="right" aria-pressed="false">Right view</button>
     </div>
     <ol id="stage-list" class="stage-list" aria-label="Cooking sequence"><li data-stage="0">Measure &amp; pour</li><li data-stage="1">Mix</li><li data-stage="2">Press &amp; fold</li><li data-stage="3">Shape &amp; cut</li><li data-stage="4">Bake</li><li data-stage="5">Inspect</li></ol>
     <section class="science-card" aria-label="Science Vision">
@@ -71,10 +84,19 @@
       <p>Keep the recipe, dough thickness, cutter, oven temperature and baking time the same. Use 3½ cups self-raising flour, 1 cup thickened cream and 1 cup lemonade. Shape the dough to 2.5 cm thick, use a 6 cm cutter and bake at 200 °C fan-forced for 15 minutes.</p>
       <p>The recipe uses only 3–5 gentle kneads to bring the dough together. The 3, 10 and 20-knead treatments deliberately vary the amount of working for this investigation.</p>
     </details>
-    <section aria-labelledby="comparison-title">
-      <h2 id="comparison-title">Trial comparison</h2>
-      <p>Compare these qualitative model outcomes with observations from your practical.</p>
+    <section id="comparison" aria-labelledby="comparison-title">
+      <div class="comparison-heading"><div><p class="eyebrow">PREDICT · OBSERVE · EXPLAIN</p><h2 id="comparison-title">Trial comparison</h2></div><p id="comparison-progress" class="comparison-progress" role="status">0 of 3 treatments explored</p></div>
+      <p>Compare the three kneading treatments. Make a prediction before revealing each model outcome, then explain what you notice.</p>
+      <p class="small-note">The network diagrams show relative development. The 3D crumb is an illustration shared by all treatments; it does not predict a measured height or an exact pore pattern.</p>
+      <div id="comparison-cards" class="comparison-cards"></div>
+      <h3 class="trial-log-heading">Recorded model trials</h3>
+      <p id="comparison-empty" class="small-note">Your first revealed or completed treatment will appear here.</p>
       <table><thead><tr><th scope="col">Kneads</th><th scope="col">Prediction</th><th scope="col">Model expectation</th></tr></thead><tbody id="results"></tbody></table>
+      <div class="notebook-explanation"><label for="investigation-explanation">What do the three treatments suggest?</label>
+        <p class="small-note" id="explanation-help">Compare predictions, model observations and any real evidence you have collected. Explain the role of gluten and identify what this model cannot establish.</p>
+        <textarea id="investigation-explanation" rows="4" maxlength="2400" aria-describedby="explanation-help" placeholder="Across the treatments, I noticed… This suggests… The evidence is limited because…"></textarea>
+      </div>
+      <div class="notebook-footer"><button id="print-notebook" type="button">Print investigation notebook</button><p class="small-note">Notes stay in this tab. Print before closing. Reset investigation clears the trial records and notes.</p></div>
     </section>
     <section id="prepare" aria-labelledby="prepare-title">
       <h2 id="prepare-title">Prepare for the practical</h2>
@@ -108,6 +130,7 @@
       <div id="case-stage"></div>
       <button id="restart-case">Restart mystery</button>
     </section>
+    <section id="notebook-print" class="notebook-print" aria-label="Printable investigation notebook"></section>
     <footer><span>CULINARY SCIENCE LAB · 02</span><p>Predict here. Gather evidence in the practical.</p></footer>
   </main>
   <script type="module" src="/src/main.js"></script>

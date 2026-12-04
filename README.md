@@ -4,6 +4,8 @@ A reusable browser-based culinary science laboratory using **stylised low-poly 3
 
 The agreed visual direction prioritises recognisable food, clear movement and a consistent kitchen style. It uses free tools and locally packaged assets. The original learning activities remain the foundation; there is no teacher preview in this simulation.
 
+The refinement adds pause, slow playback, replay and three inspection angles, alongside a three-treatment comparison notebook. Prediction reasons, observations of the model and actual practical evidence are kept distinct. Notes stay in the current tab and can be printed; the original blank practical sheet remains separate. Shared hands and oven mitts, persistent dough folds and matching cut-scone geometry refine the cooking sequence. See [the refinement register](docs/REFINEMENTS.md) for implementation and verification status.
+
 Start with [the master plan](docs/MASTER_PLAN.md) and [the visual style guide](docs/VISUAL_STYLE_GUIDE.md). The [completion run sheet](docs/SCONE_RUN_SHEET.md) sets the checks for each cooking stage. [Acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) distinguish local verification from educator review, representative-device testing and actual QLearn delivery. [The source inventory](docs/SOURCE_INVENTORY.md) maps all nine originals; the other eight rebuilds follow acceptance of the scone slice.
 
 ## Run locally

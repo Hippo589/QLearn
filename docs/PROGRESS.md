@@ -1,5 +1,29 @@
 # Progress
 
+## 4 December 2026 · observation and cooking refinement
+
+### Implemented
+
+Extended the low-poly scone slice with pause/resume, normal and half-speed playback, replay of the last cooking action, and front/left/right inspection. Playback holds the investigation lock and replay restores the prior settled scene without adding kneads or records. Native printing pauses only a currently moving action and resumes only the clip it paused; an existing learner pause remains in place. WebGL loss during replay retains the notebook and educational route.
+
+Added three permanent treatment cards, optional prediction reasons, model-observation notes, separate actual-practical-evidence notes and an overall explanation. The notebook prints independently of the original blank preparation sheet. Notes survive another trial and repeated treatment records; full reset clears notes and the hidden print snapshot. Entries remain in the current tab, with a reminder to print before closing or resetting.
+
+Refined the dough's retained fold seam and cohesion, shared skinned hand grips, removed-cap placement, padded oven mitts, raw-to-baked round shape and same-size cut halves. The plate moves into place at its final size, and a spatula supports the inspection scone. The bake/inspection animation allows more time for removal and slicing; its caption explicitly distinguishes inspection after cooling. Paused and settled scenes render more sharply than the adaptive moving scene. Static kitchen surfaces use simpler lighting while food and utensils keep their existing materials.
+
+### Visual defects found during verification
+
+The final still review caught the stirring hand facing upwards along the spoon, with its sleeve entering the bowl. Reversing and repositioning the grip put the fingers down the shaft and the sleeve above the bowl. A clearer knife sample established that the blade was hidden in a previously selected deep-cut frame, rather than missing. The complete-batch recording was then sampled through knead, oven and split phases. It exposed an upright, jagged wall where a rotating closed dough mesh folded into itself. Replacing that rotation with a bounded lift-and-forward deformation kept the underside anchored and the dough closed. All three corrected knead cycles were checked in the final recording at 0.125-second intervals. The inspection return test also exposed an invalid negative screenshot clip. The helper now captures the entire visible canvas, completes queued WebGL drawing and preserves the exact front-view comparison; the corrected full suite passed. The original unsaved mismatch does not establish a precise compositor cause. Final evidence and results are recorded in [the refinement register](REFINEMENTS.md) and [review gallery](review/refinement/README.md).
+
+### Verification and delivery
+
+The final production build passed **18 browser checks**, with **0 failures, 0 flaky results and 9 optional original-source tests skipped**, in **110.020 seconds**. The corrected capture helper keeps the full canvas in view and the front-view return still passes exact PNG equality. The final visual record includes 29 sharp phase captures and the complete real-time three-knead recording.
+
+The isolated software-rendered measurement completed all 12 actions with no browser errors, failed requests or external requests. Scene readiness was **1,266.3 ms**. The active interval mean was **39.67 ms / 25.21 fps**, with a 33.3 ms median, 83.3 ms 95th percentile and 833.3 ms maximum sampled interval. Maximum scene cost was **48,516 triangles and 74 draw calls**. The 19-file website totals **2,793,550 bytes**, with measured manifest SHA-256 `ba74bd9946868211807b304e2795dd00bad9127c37b75b5b830258954cdab265`. A 791 × 671 displayed canvas used a 0.65 moving render scale and 1.0 settled scale on this SwiftShader host. **The sustained 30 fps target remains open.** These results do not establish school-device performance.
+
+The provisional archive's 27 manifest payload entries and all 28 checksum entries verified. All 19 website files matched the measured build. Its extracted Node launcher served the expected resource types and completed a 12-action batch, replay and three-view inspection, one record and reset, with zero browser errors or external requests. Actual practical evidence and the original worksheet cells remained blank. The delivered archive is generated from the clean published revision and checked for identical website and launcher hashes; its revision and checksum are recorded in its provenance and sidecar. See [package verification](review/refinement/package-verification.json).
+
+Historical results below remain specific to the preceding candidate. Direct drag gestures and the other eight simulators are outside this refinement pass. Educator acceptance, representative-device performance and actual QLearn delivery remain external gates.
+
 ## 4 December 2026
 
 ### Low-poly candidate and environment

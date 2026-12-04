@@ -3,6 +3,8 @@
  *
  * npm run build
  * PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium node tools/measure_browser.mjs
+ * QLEARN_SOFTWARE_RENDERER=0 uses the browser's normal graphics backend when
+ * measuring a representative device. The actual renderer is always reported.
  *
  * Starts its own preview server. Captures no screenshots or video during timed
  * clips. The report describes this machine only; it does not certify school
@@ -21,7 +23,9 @@ const port = Number(process.env.QLEARN_MEASURE_PORT || 4273);
 const baseURL = `http://127.0.0.1:${port}/qlearn-proof/`;
 const output = resolve(process.env.QLEARN_MEASURE_OUTPUT || join(project, '..', 'verification', 'browser-performance.json'));
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
-const launchArguments = ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const forceSoftwareRenderer = process.env.QLEARN_SOFTWARE_RENDERER !== '0';
+const launchArguments = ['--no-sandbox', ...(forceSoftwareRenderer
+  ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [])];
 const actions = ['Add flour', 'Add cream', 'Add lemonade', 'Mix', 'Transfer dough',
   'Knead once', 'Knead once', 'Knead once', 'Shape dough', 'Cut rounds', 'Bake batch', 'Record trial'];
 
@@ -67,7 +71,9 @@ const report = {
     motion: 'normal', treatmentKneads: 3, sound: 'off',
     coldLoad: 'Fresh browser context with request routing (HTTP cache disabled); local HTTP server. No network throttling.',
     frameTiming: 'requestAnimationFrame timestamps collected only while each action runs; the gap from click to first callback is excluded from interval FPS. Click-to-completion and renderer meanFrameMs retain startup-delay context. kitchen:metrics supplies renderer triangle and draw-call maxima. No screenshots or video during measured clips.',
-    renderer: 'ANGLE SwiftShader explicitly selected. Timings measure software rendering on this development host.',
+    renderer: forceSoftwareRenderer
+      ? 'ANGLE SwiftShader explicitly selected. Timings measure software rendering on this development host.'
+      : 'Browser default graphics backend requested. See environment.webgl for the renderer actually used; hardware acceleration is not assumed.',
     byteMeasurement: 'Playwright request.sizes response body bytes; header bytes reported separately. Package manifest includes every file in dist.',
     acceptance: 'No production pass/fail thresholds are inferred from this development host.',
   },
@@ -181,6 +187,10 @@ try {
       renderer: extension ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
       vendor: extension ? gl.getParameter(extension.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR) };
   });
+  report.environment.canvas = await page.locator('canvas').evaluate((canvas) => ({
+    displayedWidth: canvas.clientWidth, displayedHeight: canvas.clientHeight,
+    settledBufferWidth: canvas.width, settledBufferHeight: canvas.height,
+  }));
   await page.getByLabel('Predict the crumb texture').selectOption('Tender');
   for (const [index, action] of actions.entries()) {
     await page.getByRole('button', { name: action, exact: true }).click();

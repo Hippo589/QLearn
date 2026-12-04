@@ -25,8 +25,12 @@ The measuring jug, spoon, cutter, oven, tray, ingredient meshes and cut crumb ar
 | --- | --- | --- |
 | Faceted aqua bowl | QLearn project original; used by the scone lab | `public/assets/low-poly-bowl.glb`; `blender -b --python tools/build_mixing_bowl.py -- glass low-poly`. 24 radial segments, separate dark rim, translucent material adapted in the browser. |
 | Low-poly ingredient kit | QLearn project original; used by the scone lab | `public/assets/low-poly-ingredient-kit.glb`; `blender -b --python tools/build_scone_ingredient_kit.py -- low-poly`. 20-sided profiles, simple bevels, generic ingredient labels and named pour openings. |
-| Kitchen, board, dough, hands, cutter, tray, oven and split scone | QLearn project-authored runtime geometry | `src/bench.js` and `src/preparation.js`. Articulated geometric fingers replace the anatomical hand in the current scone scene. No downloaded hand or photographic worktop is loaded by that scene. |
+| Kitchen, board, dough, hands, cutter, tray, oven and split scone | QLearn project-authored runtime geometry | `src/bench.js`, `src/preparation.js` and the shared `src/kitchen-hands.js` module. Articulated geometric fingers replace the anatomical hand in the current scone scene. No downloaded hand or photographic worktop is loaded by that scene. |
 | Flour, cream and lemonade effects | QLearn project-authored procedural geometry and motion | `src/bench.js` and `src/ingredients.js`. Instanced grains/dust, separate stream widths, coating patches, splash and carbonation. Authored approximations; no fluid solver claim. |
 | Optional cooking cues | QLearn project original; synthesised in browser | `src/audio.js`. No sampled recordings, tracking or external audio requests. Sound is off initially. |
 
 The earlier assets remain in the repository for provenance and the separate milk demonstration. They are not evidence that the current scone scene uses realistic imagery. Blender 4.3.2 generated the new GLBs; explicit material-node setup also supports the earlier authoring scripts. Exports succeeded without Draco compression, which is not required by the runtime.
+
+## Observation and notebook refinement
+
+The playback controls, inspection camera presets and comparison/network illustrations are project-authored code. Comparison cards introduce no downloaded food imagery. The shared hand geometry/rig is factored into `src/kitchen-hands.js` and remains project-authored. The illustrated 3D crumb is shared across treatments; qualitative network/outcome comparisons do not claim separate measured crumb geometry. No new third-party asset dependency is required for these controls or notebook printing.

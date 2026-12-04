@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createKitchenHand } from './kitchen-hands.js';
 
 const { smoothstep, lerp } = THREE.MathUtils;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -72,8 +73,8 @@ function mountPour(model, marker, lip, tiltAngle, rest) {
       model.position.copy(rest);
       return model.getObjectByName(marker).getWorldPosition(source);
     }
-    const approach = smoothstep(time, 0, 0.19) - smoothstep(time, 0.86, 1);
-    const tilt = smoothstep(time, 0.12, 0.29) - smoothstep(time, 0.74, 0.90);
+    const approach = smoothstep(time, 0.08, 0.20) - smoothstep(time, 0.83, 0.94);
+    const tilt = smoothstep(time, 0.16, 0.30) - smoothstep(time, 0.74, 0.88);
     model.rotation.z = -tiltAngle * tilt;
     offset.copy(opening).applyEuler(model.rotation);
     activePosition.copy(lip).sub(offset);
@@ -83,7 +84,7 @@ function mountPour(model, marker, lip, tiltAngle, rest) {
   };
 }
 
-function makePour(scene, model, marker, clear, x, rest) {
+function makePour(scene, model, marker, clear, x, rest, hand, capHand) {
   const surface = new THREE.MeshStandardMaterial({ color: clear ? 0xf0da85 : 0xffefcb,
     roughness: clear ? 0.25 : 0.5, metalness: clear ? 0.05 : 0,
     transparent: clear, opacity: clear ? 0.64 : 1, depthWrite: !clear, flatShading: true });
@@ -94,27 +95,48 @@ function makePour(scene, model, marker, clear, x, rest) {
   const positionProp = mountPour(model, marker, lip, clear ? 1.85 : 1.70, rest);
   const cap = model.getObjectByName(clear ? 'LemonadeCap' : 'CreamCap');
   const capRest = cap.position.clone();
+  cap.geometry.computeBoundingBox();
+  const capCentre = cap.geometry.boundingBox.getCenter(new THREE.Vector3());
+  const capHeight = cap.geometry.boundingBox.max.y - cap.geometry.boundingBox.min.y;
+  const capHome = capRest.clone().add(capCentre).multiplyScalar(model.scale.x).add(rest);
+  const capParking = new THREE.Vector3(rest.x + .27, .015 + capHeight * model.scale.x / 2, rest.z + .18);
+  const capOffset = new THREE.Vector3();
+  const capWorld = new THREE.Vector3();
+  const parentRotation = new THREE.Quaternion(), capTurn = new THREE.Quaternion();
   const volume = model.getObjectByName('LemonadeVolume');
   const splash = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), surface, clear ? 14 : 4);
   splash.frustumCulled = false;
   scene.add(splash);
   const transform = new THREE.Object3D();
-  const coating = Array.from({ length: clear ? 0 : 6 }, () => foodMesh(scene, pool.geometry, surface));
+  const coating = clear ? null : new THREE.InstancedMesh(pool.geometry, surface, 6);
+  if (coating) { coating.frustumCulled = false; coating.receiveShadow = true; scene.add(coating); }
 
   return (time, active, visible, contained, mixing, poured) => {
     const delivery = active ? smoothstep(time, 0.27, 0.84) : Number(poured);
     const source = positionProp(time, active, visible);
-    const uncap = active ? smoothstep(time, 0.04, 0.12) - smoothstep(time, 0.90, 1) : 0;
-    cap.position.copy(capRest);
-    cap.position.y += uncap * 0.045;
-    cap.position.x -= uncap * 0.03;
-    cap.rotation.y = uncap * Math.PI;
+    cap.position.copy(capRest); cap.rotation.set(0, 0, 0);
+    if (active) {
+      const parking = smoothstep(time, .06, .21) - smoothstep(time, .84, .98);
+      capWorld.copy(capHome).lerp(capParking, parking);
+      capWorld.y += Math.sin(parking * Math.PI) * .18;
+      model.getWorldQuaternion(parentRotation);
+      capTurn.setFromAxisAngle(UP, parking * Math.PI * .6);
+      capOffset.copy(capCentre).multiplyScalar(model.scale.x).applyQuaternion(capTurn);
+      cap.position.copy(model.worldToLocal(capWorld.clone().sub(capOffset)));
+      cap.quaternion.copy(parentRotation).invert().multiply(capTurn);
+      const reach = smoothstep(time, 0, .08) - smoothstep(time, .94, 1);
+      hand.follow(model, clear ? [0, .11, .054] : [0, .068, .039],
+        { visible: time > 0 && time < 1, rotation: [Math.PI / 2, 0, 0], curl: .82, reach });
+      capHand.pose(time > .015 && time < .995 && (time < .23 || time > .82),
+        [capWorld.x, capWorld.y + .09, capWorld.z + .14], [-.08, -.1, 0], .65);
+    }
     if (volume) volume.scale.y = 1 - 0.73 * delivery;
     pool.visible = contained && delivery > 0 && mixing > 0;
     pool.position.set(x, clear ? 0.32 : 0.365, 0.08);
     const radius = clear ? 0.34 : 0.30;
-    pool.scale.set(radius * Math.sqrt(Math.max(.001, delivery)) * mixing,
-      (clear ? 0.032 : 0.050) * delivery * mixing, (clear ? 0.34 : 0.25) * Math.sqrt(Math.max(.001, delivery)) * mixing);
+    const remaining = Math.cbrt(Math.max(0, mixing));
+    pool.scale.set(radius * Math.sqrt(Math.max(.001, delivery)) * remaining,
+      (clear ? 0.032 : 0.050) * remaining, (clear ? 0.34 : 0.25) * Math.sqrt(Math.max(.001, delivery)) * remaining);
     drawStream(active && time > 0.22 && time < 0.86, source, impact, smoothstep(time, 0.22, 0.36), time);
     splash.visible = active && time > 0.35 && time < 0.88;
     if (splash.visible) {
@@ -130,18 +152,26 @@ function makePour(scene, model, marker, clear, x, rest) {
       }
       splash.instanceMatrix.needsUpdate = true;
     }
-    coating.forEach((patch, i) => {
-      const growth = smoothstep(delivery, i * 0.09, 0.48 + i * 0.09) * mixing;
-      patch.visible = pool.visible && growth > 0;
-      const angle = i * 1.047;
-      patch.position.set(x + Math.cos(angle) * 0.21, 0.30 + (i % 2) * 0.027, 0.08 + Math.sin(angle) * 0.18);
-      patch.scale.set(0.10 * growth, 0.025 * growth, 0.07 * growth);
-      patch.rotation.y = angle;
-    });
+    if (coating) {
+      coating.visible = pool.visible;
+      if (coating.visible) {
+        for (let i = 0; i < coating.count; i++) {
+          const growth = Math.sqrt(smoothstep(delivery, i * .09, .48 + i * .09)) * remaining;
+          const angle = i * 1.047;
+          transform.position.set(x + Math.cos(angle) * .21, .30 + i % 2 * .027, .08 + Math.sin(angle) * .18);
+          transform.scale.set(.10 * growth, .025 * remaining, .07 * growth);
+          transform.rotation.set(0, angle, 0); transform.updateMatrix();
+          coating.setMatrixAt(i, transform.matrix);
+        }
+        coating.instanceMatrix.needsUpdate = true;
+      }
+    }
   };
 }
 
 export function createIngredients(scene, kit) {
+  const pourHand = createKitchenHand(scene, { name: 'PouringHand' });
+  const capHand = createKitchenHand(scene, { mirrored: true, name: 'CapHand' });
   const prop = (name) => {
     const model = kit.getObjectByName(name);
     model.scale.setScalar(4.2);
@@ -169,8 +199,8 @@ export function createIngredients(scene, kit) {
   const cup = prop('DryCup');
   const flourFill = cup.getObjectByName('FlourVolume');
   const positionCup = mountPour(cup, 'CupLip', new THREE.Vector3(-0.18, 1.09, 0.02), 2.02, new THREE.Vector3(-1.13, 0.015, 0.65));
-  const cream = makePour(scene, prop('CreamCarton'), 'CreamMouth', false, 0.16, new THREE.Vector3(-0.95, 0.015, -0.78));
-  const lemonade = makePour(scene, prop('LemonadeBottle'), 'LemonadeMouth', true, -0.18, new THREE.Vector3(1.02, 0.015, -0.48));
+  const cream = makePour(scene, prop('CreamCarton'), 'CreamMouth', false, 0.16, new THREE.Vector3(-0.95, 0.015, -0.78), pourHand, capHand);
+  const lemonade = makePour(scene, prop('LemonadeBottle'), 'LemonadeMouth', true, -0.18, new THREE.Vector3(1.02, 0.015, -0.48), pourHand, capHand);
   const bubbleMaterial = new THREE.MeshStandardMaterial({ color: 0xfff4c0, roughness: 0.22, metalness: 0.12,
     transparent: true, opacity: 0.8 });
   const bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 5), bubbleMaterial, 28);
@@ -179,12 +209,17 @@ export function createIngredients(scene, kit) {
   const transform = new THREE.Object3D();
 
   return (step, elapsed) => {
+    pourHand.pose(false); capHand.pose(false);
     const visible = step <= 4;
     packet.visible = visible;
     jug.visible = visible;
     const flourSource = positionCup(step === 1 ? elapsed : 1, step === 1, visible);
+    if (step === 1) pourHand.follow(cup, [-.065, .052, .016], {
+      visible: elapsed > 0 && elapsed < 1, rotation: [0, -Math.PI / 2, -.12], curl: .85,
+      reach: smoothstep(elapsed, 0, .08) - smoothstep(elapsed, .94, 1),
+    });
     flourFill.scale.y = step >= 1 ? Math.max(0.04, 1 - smoothstep(step === 1 ? elapsed : 1, 0.25, 0.82)) : 1;
-    const mixing = step === 4 ? 1 - smoothstep(elapsed, 0.12, 0.78) : 1;
+    const mixing = step === 4 ? 1 - smoothstep(elapsed, 0.10, 0.89) : 1;
     cream(step === 2 ? elapsed : 1, step === 2, visible, step >= 2 && step <= 4, mixing, step >= 2);
     lemonade(step === 3 ? elapsed : 1, step === 3, visible, step >= 3 && step <= 4, mixing, step >= 3);
     bubbles.visible = step === 3 && elapsed > 0.32 && elapsed < 0.98;

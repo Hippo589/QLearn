@@ -19,7 +19,7 @@ export const outcomes = {
 };
 
 export function startTrial() {
-  return { step: 0, kneaded: 0, target: 3, prediction: '' };
+  return { step: 0, kneaded: 0, target: 3, prediction: '', reason: '' };
 }
 
 export function advanceTrial(trial, selection) {

@@ -55,3 +55,34 @@ The harness fulfils original pages locally and blocks additional requests. It ch
 Measure active-animation frame times, load and package cost using [PERFORMANCE_BUDGET.md](PERFORMANCE_BUDGET.md). Identify virtualised or software-rendered environments. Do not equate a headless browser result with performance on student hardware.
 
 Test the complete build with external requests blocked while the local HTTP server remains available. This verifies local packaging, not direct `file://` delivery or actual QLearn permissions. Actual QLearn testing, representative-device measurements and educator scientific/visual acceptance are separate checks in [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md).
+
+## Refinement regression and device measurement
+
+The observation controls and investigation notebook have additional coverage in `tests/refinements.spec.js`. See [REFINEMENTS.md](REFINEMENTS.md) for the behaviour and checklist. Tests cover pause/resume, native print-dialog pause handling, normal versus half-speed replay, unchanged knead/food/record state, replay interrupted by WebGL loss, three treatment cards, note retention/reset, separate print modes, inspection presets and narrow touch layout. Controlled clocks establish timing/state behaviour; actual normal-speed motion has a separate visual review. Canvas state captures bring the whole canvas into the viewport and assert complete bounds before comparing exact PNGs; they do not relax pixel equality or use arbitrary capture sleeps.
+
+The final integrated suite passed **18 tests**, with **0 failures/flaky results** and **9 optional original-source tests skipped**, in **110.020 seconds**, after correcting the spoon grip, fold deformation and screenshot framing. Technical visual review and extracted-package checks also completed. The isolated software-rendering run measured **25.21 fps** aggregate and a **1,266.3 ms** scene-ready time; the sustained 30 fps target remains unmet on this host. [REFINEMENTS.md](REFINEMENTS.md) records the exact final application bundle, method, provisional archive scope and external gates.
+
+Build the integrated production version before running the focused checks:
+
+```sh
+npm run build
+PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium npm test -- tests/refinements.spec.js
+```
+
+For comparable measurements on this development host, `tools/measure_browser.mjs` selects software rendering by default (`QLEARN_SOFTWARE_RENDERER=1`). On a representative student device, an authorised local run can use the browser's default graphics selection:
+
+```sh
+QLEARN_SOFTWARE_RENDERER=0 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/browser node tools/measure_browser.mjs
+```
+
+Windows PowerShell equivalent:
+
+```powershell
+$env:QLEARN_SOFTWARE_RENDERER = "0"
+$env:PLAYWRIGHT_CHROMIUM_EXECUTABLE = "C:\Path\To\browser.exe"
+node tools/measure_browser.mjs
+```
+
+Use the actual installed browser path. A value of `0` removes the forced software-renderer flags; **it does not guarantee hardware acceleration**. Read the actual WebGL renderer recorded in the report. Record the device, browser, viewport, render scales and delivery conditions alongside the result. Run measurement without simultaneous browser tests, screenshots or video capture.
+
+The tool measures the local packaged build. Actual QLearn delivery remains a separate check through the approved route; local measurements cannot certify that route's loading or permissions.

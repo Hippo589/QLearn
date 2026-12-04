@@ -249,8 +249,13 @@ not establish those permissions.
 ## Review the candidate
 
 Run the full workflow for 3, 10 and 20 kneads; compare predictions and qualitative
-results. Check Science Vision, preparation/printing, the mystery and reset.
-Review full and reduced motion, keyboard/touch, narrow layouts and fallback.
+results. Pause or replay a cooking action without adding kneads; try half-speed
+playback and all three crumb inspection views. Add optional prediction reasons
+and model observations, keeping actual practical evidence separate. Print the
+investigation notebook before closing or resetting the tab: notes are not saved
+to an account. Check Science Vision, the original blank practical sheet, the
+mystery and reset. Review full and reduced motion, keyboard/touch, narrow layouts
+and fallback.
 Sound starts off and is optional. Scientific and visual review and measurement
 on representative student hardware remain separate acceptance checks.
 

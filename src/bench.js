@@ -22,7 +22,7 @@ function createKitchen(scene) {
   const set = new THREE.Group();
   scene.add(set);
   // Authored low-poly set. Large, quiet shapes leave the food action readable.
-  solid(set, new RoundedBoxGeometry(8, 0.22, 7, 1, 0.07), 0xe8e4d2, [0, -0.12, -0.5]);
+  solid(set, new RoundedBoxGeometry(8, 0.22, 7, 1, 0.07), 0xdee0d4, [0, -0.12, -0.5]);
   solid(set, new THREE.BoxGeometry(8, 2.8, 0.12), 0xc4d8c8, [0, 1.25, -3.1]);
   const grout = new THREE.MeshStandardMaterial({ color: 0xaecab9, roughness: 1 });
   for (let i = -8; i <= 8; i++) {
@@ -51,9 +51,9 @@ function createKitchen(scene) {
   // The board top is .015, matching the food contact plane in preparation.js.
   const board = new THREE.Group();
   scene.add(board);
-  solid(board, new RoundedBoxGeometry(2.5, 0.06, 1.78, 1, 0.045), 0xc9aa7d, [0.32, -0.015, 0.12]);
+  solid(board, new RoundedBoxGeometry(2.5, 0.06, 1.78, 1, 0.045), 0xac8054, [0.32, -0.015, 0.12]);
   for (let i = 0; i < 6; i++) {
-    solid(board, new THREE.BoxGeometry(0.002, 0.001, 1.68), 0xb99b71, [-0.7 + i * 0.41, 0.016, 0.12]);
+    solid(board, new THREE.BoxGeometry(0.002, 0.001, 1.68), 0x926b47, [-0.7 + i * 0.41, 0.016, 0.12]);
   }
   // Combine immobile parts with vertex colours: same silhouettes and palette,
   // far fewer submissions for browsers with limited graphics resources.
@@ -73,7 +73,9 @@ function createKitchen(scene) {
       group.remove(object);
       object.geometry.dispose();
     }
-    const merged = new THREE.Mesh(mergeGeometries(geometries), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
+    // Quiet matte set surfaces do not need per-pixel specular/environment work.
+    // Keep the richer material response on food, glass and the moving tools.
+    const merged = new THREE.Mesh(mergeGeometries(geometries), new THREE.MeshLambertMaterial({ vertexColors: true }));
     merged.castShadow = merged.receiveShadow = true;
     group.add(merged);
     geometries.forEach((geometry) => geometry.dispose());
@@ -94,10 +96,12 @@ export async function createBench(container, readTrial, options = {}) {
   const context = renderer.getContext();
   const rendererInfo = context.getExtension('WEBGL_debug_renderer_info');
   const softwareRenderer = rendererInfo && /swiftshader|llvmpipe|software/i.test(context.getParameter(rendererInfo.UNMASKED_RENDERER_WEBGL));
-  let renderScale = Math.min(devicePixelRatio, softwareRenderer ? 0.65 : 1.25);
+  let motionRenderScale = Math.min(devicePixelRatio, softwareRenderer ? 0.65 : 1.25);
+  const stillRenderScale = Math.min(devicePixelRatio, 1.25);
+  let renderScale = motionRenderScale;
   renderer.setPixelRatio(renderScale);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = softwareRenderer ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.9;
   renderer.domElement.setAttribute('aria-hidden', 'true');
@@ -198,23 +202,28 @@ export async function createBench(container, readTrial, options = {}) {
   });
   const falls = Array.from({ length: 320 }, () => [random(), random(), random()]);
   const drawIngredients = createIngredients(scene, ingredientKit.scene);
-  const drawPreparation = createPreparation(scene, null, ingredientKit.scene);
+  const drawPreparation = createPreparation(scene, null, ingredientKit.scene, { bowl });
 
   let currentStep = readTrial().step;
   let currentElapsed = 1;
   let previousStep = currentStep;
+  let currentContext = { kneaded: readTrial().kneaded, previousKneaded: readTrial().kneaded, target: readTrial().target };
   let frameId = 0;
-  let resolvePending;
+  let activeClip;
+  let lastAction;
+  let playbackRate = 1;
+  let inspectionView = 'front';
   let disposed = false;
   let explicitReduction = false;
   let lastMetrics = {};
   const isReduced = () => options.reducedMotion?.() ?? (explicitReduction || matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  function draw(step, elapsed = 1, previous = step) {
+  function draw(step, elapsed = 1, previous = step, frameContext = currentContext) {
     if (disposed) return;
     currentStep = step;
     currentElapsed = elapsed;
     previousStep = previous;
+    currentContext = frameContext;
     const source = drawIngredients(step, elapsed);
     const amount = step === 1 ? Math.max(0.001, smoothstep(elapsed, 0.29, 0.88))
       : step === 4 ? 1 - smoothstep(elapsed, 0.12, 0.78) : 1;
@@ -223,7 +232,11 @@ export async function createBench(container, readTrial, options = {}) {
     stream.visible = step === 1 && elapsed >= 0.22 && elapsed < 0.87;
     dust.visible = step === 1 && elapsed > 0.32 && elapsed < 0.94;
     if (flour.visible) {
-      const spread = 0.48 * Math.sqrt(amount), height = 0.19 * amount;
+      // During mixing the authored flour mound loses volume as clumps gather,
+      // rather than disappearing quadratically while the dough is still small.
+      const remaining = Math.cbrt(amount);
+      const spread = .48 * (step === 4 ? remaining : Math.sqrt(amount));
+      const height = .19 * (step === 4 ? remaining : amount);
       flour.scale.set(spread, height, spread);
       grains.forEach(([x, y, z], index) => {
         transform.position.set(x * spread, flourBase + y * height + 0.002, z * spread);
@@ -267,20 +280,26 @@ export async function createBench(container, readTrial, options = {}) {
     if (transfer) bowl.position.x -= smoothstep(elapsed, 0, 0.94) * 1.42;
     board.visible = step >= 5;
     board.scale.setScalar(transfer ? lerp(0.88, 1, smoothstep(elapsed, 0, 0.4)) : 1);
-    drawPreparation(step, elapsed, previous);
-    const loading = step === 9 ? smoothstep(elapsed, 0, 0.24) - smoothstep(elapsed, 0.75, 1) : 0;
-    const closeUp = step === 9 ? smoothstep(elapsed, 0.88, 1) : Number(step === 10);
+    drawPreparation(step, elapsed, previous, currentContext);
+    const loading = step === 9 ? smoothstep(elapsed, 0, 0.24) - smoothstep(elapsed, 0.62, 0.76) : 0;
+    const closeUp = step === 9 ? smoothstep(elapsed, 0.76, 0.88) : Number(step === 10);
     const benchFocus = step >= 5 && step <= 7 ? (transfer ? smoothstep(elapsed, 0, 1) : 1)
       : step === 8 ? 1 - smoothstep(elapsed, 0, 0.22) : 0;
-    const ovenFocus = step === 9 ? smoothstep(elapsed, 0.26, 0.39) - smoothstep(elapsed, 0.68, 0.79) : 0;
+    const ovenFocus = step === 9 ? smoothstep(elapsed, 0.26, 0.36) - smoothstep(elapsed, 0.58, 0.70) : 0;
     camera.position.set(1.65, 3.3 + loading * 0.25, 3.4 + loading * 0.2)
       .lerp(new THREE.Vector3(1.12, 1.7, 2.45), benchFocus)
       .lerp(new THREE.Vector3(1.25, 1.75, 0.7), ovenFocus)
-      .lerp(new THREE.Vector3(0.86, 1.3, 1.95), closeUp);
+      .lerp(new THREE.Vector3(0.64, 1.04, 1.52), closeUp);
     const target = new THREE.Vector3(0.02, 0.27, -0.03)
       .lerp(new THREE.Vector3(0.38, 0.15, 0.02), benchFocus)
       .lerp(new THREE.Vector3(0, 0.4, -1.73), ovenFocus)
-      .lerp(new THREE.Vector3(0.2, 0.15, 0.47), closeUp);
+      .lerp(new THREE.Vector3(0.22, 0.15, 0.60), closeUp);
+    if (step >= 9 && elapsed === 1 && inspectionView !== 'front') {
+      // Preset views keep the food at its actual scale and the cut face visible.
+      const view = inspectionView === 'left' ? [-0.48, .92, 1.34] : [1.0, .95, 1.40];
+      camera.position.set(...view);
+      target.set(.22, .15, .60);
+    }
     camera.lookAt(target);
     renderer.render(scene, camera);
   }
@@ -294,17 +313,35 @@ export async function createBench(container, readTrial, options = {}) {
     // Resizing must preserve the in-flight pose instead of skipping to the end.
     draw(currentStep, currentElapsed, previousStep);
   }
+  function setDrawingQuality(moving) {
+    const next = moving ? motionRenderScale : stillRenderScale;
+    if (Math.abs(renderScale - next) < .001) return;
+    renderScale = next;
+    renderer.setPixelRatio(renderScale);
+    renderer.setSize(container.clientWidth || 1, container.clientHeight || 1, false);
+  }
+  function playbackState() {
+    return {
+      active: Boolean(activeClip), paused: Boolean(activeClip?.paused),
+      replaying: Boolean(activeClip?.replaying), canReplay: Boolean(lastAction) && !activeClip && !disposed,
+      rate: playbackRate, canInspect: !activeClip && !disposed && readTrial().step >= 9,
+      inspectionView,
+    };
+  }
+  function notifyPlayback() { options.onPlaybackChange?.(playbackState()); }
   function cancel() {
     cancelAnimationFrame(frameId);
     frameId = 0;
-    resolvePending?.();
-    resolvePending = undefined;
+    const interrupted = activeClip;
+    activeClip = undefined;
+    interrupted?.resolve(false);
+    notifyPlayback();
   }
   const observer = new ResizeObserver(resize);
   function dispose() {
     if (disposed) return;
-    cancel();
     disposed = true;
+    cancel();
     observer.disconnect();
     renderer.domElement.removeEventListener('webglcontextlost', contextLost);
     const geometries = new Set(), materials = new Set(), textures = new Set();
@@ -344,67 +381,165 @@ export async function createBench(container, readTrial, options = {}) {
   draw(...initialFrame);
   context.finish();
 
+  function finishClip(clip) {
+    if (activeClip !== clip || disposed) return;
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+    if (clip.paused) clip.pausedMs += performance.now() - clip.pausedAt;
+    setDrawingQuality(false);
+    draw(clip.next.step, 1, clip.previous.step, clip.context);
+    if (clip.restore) {
+      inspectionView = clip.restore.inspectionView;
+      draw(clip.restore.step, clip.restore.elapsed, clip.restore.previous, clip.restore.context);
+    }
+    options.onProgress?.(1);
+    lastMetrics = {
+      step: clip.next.step, reducedMotion: isReduced(), replaying: clip.replaying,
+      frames: clip.frames, renderScale: motionRenderScale, stillRenderScale,
+      playbackRate, pausedMs: Math.round(clip.pausedMs),
+      elapsedMs: Math.round(performance.now() - clip.started),
+      meanFrameMs: clip.intervals.length ? clip.intervals.reduce((a, b) => a + b, 0) / clip.intervals.length : null,
+      maxTriangles: Math.max(clip.maxTriangles, renderer.info.render.triangles),
+      maxDrawCalls: Math.max(clip.maxDrawCalls, renderer.info.render.calls),
+    };
+    activeClip = undefined;
+    notifyPlayback();
+    container.dispatchEvent(new CustomEvent('kitchen:metrics', { bubbles: true, detail: lastMetrics }));
+    clip.resolve(true);
+  }
+
+  function animateFrame(now) {
+    const clip = activeClip;
+    if (!clip || clip.paused || disposed) return;
+    try {
+      const interval = Math.max(0, now - clip.lastTime);
+      clip.elapsedMs += interval * playbackRate;
+      clip.lastTime = now;
+      const progress = isReduced() ? 1 : clamp(clip.elapsedMs / clip.duration, 0, 1);
+      draw(clip.next.step, progress, clip.previous.step, clip.context);
+      options.onProgress?.(progress);
+      clip.intervals.push(interval);
+      clip.frames++;
+      clip.maxTriangles = Math.max(clip.maxTriangles, renderer.info.render.triangles);
+      clip.maxDrawCalls = Math.max(clip.maxDrawCalls, renderer.info.render.calls);
+      if (clip.frames % 14 === 0 && motionRenderScale > .65) {
+        const recent = clip.intervals.slice(-12);
+        if (recent.reduce((a, b) => a + b, 0) / recent.length > 43) {
+          motionRenderScale = Math.max(.65, motionRenderScale * .82);
+          setDrawingQuality(true);
+        }
+      }
+      if (progress < 1) frameId = requestAnimationFrame(animateFrame);
+      else finishClip(clip);
+    } catch (error) {
+      activeClip = undefined;
+      notifyPlayback();
+      clip.reject(error);
+    }
+  }
+
+  function playClip(previous, next, replaying = false) {
+    if (disposed) return Promise.resolve(false);
+    const restore = replaying ? {
+      step: currentStep, elapsed: currentElapsed, previous: previousStep,
+      context: { ...currentContext }, inspectionView,
+    } : undefined;
+    cancel();
+    inspectionView = 'front';
+    const durations = [0, 2000, 2400, 2100, 2400, 1600, 1600, 1700, 3800, 9000, 380];
+    const duration = previous.step === 5 ? 1700 : durations[next.step];
+    if (!replaying && next.step >= 1 && next.step <= 9)
+      lastAction = { previous: { ...previous }, next: { ...next } };
+    const clip = {
+      previous: { ...previous }, next: { ...next }, restore, replaying,
+      context: { kneaded: next.kneaded, previousKneaded: previous.kneaded, target: next.target },
+      duration, started: performance.now(), lastTime: performance.now(), elapsedMs: 0,
+      frames: 0, intervals: [], maxTriangles: 0, maxDrawCalls: 0,
+      paused: false, pausedMs: 0, pausedAt: 0,
+    };
+    return new Promise((resolve, reject) => {
+      clip.resolve = resolve;
+      clip.reject = reject;
+      activeClip = clip;
+      options.onProgress?.(0);
+      notifyPlayback();
+      if (!duration || isReduced()) finishClip(clip);
+      else {
+        setDrawingQuality(true);
+        frameId = requestAnimationFrame(animateFrame);
+      }
+    });
+  }
+
+  setDrawingQuality(false);
+  draw(currentStep, currentElapsed, previousStep, currentContext);
+  notifyPlayback();
   return {
     cancel,
     dispose,
-    setReducedMotion(value) { explicitReduction = value; },
-    getDiagnostics() { return { ...lastMetrics, renderScale, triangles: renderer.info.render.triangles, drawCalls: renderer.info.render.calls }; },
-    reset() {
-      cancel(); draw(0); options.onProgress?.(0);
-      if (!isReduced()) renderer.domElement.animate([{ opacity: 0.5 }, { opacity: 1 }], { duration: 240 });
+    getPlaybackState: playbackState,
+    setReducedMotion(value) {
+      explicitReduction = value;
+      if (value && activeClip) finishClip(activeClip);
+      notifyPlayback();
     },
-    async transition(previous, next) {
-      if (disposed) return;
-      cancel();
-      const durations = [0, 2000, 2400, 2100, 2400, 1600, 1600, 1700, 3800, 6800, 380];
-      const duration = previous.step === 5 ? 1700 : durations[next.step];
-      const start = performance.now();
-      const intervals = [];
-      let lastFrame = start;
-      let frames = 0;
-      let maxTriangles = 0, maxDrawCalls = 0;
-      if (duration && !isReduced()) {
-        await new Promise((resolve, reject) => {
-          resolvePending = resolve;
-          function frame(now) {
-            if (disposed) { resolve(); return; }
-            try {
-              const elapsed = isReduced() ? 1 : clamp((now - start) / duration, 0, 1);
-              draw(next.step, elapsed, previous.step);
-              options.onProgress?.(elapsed);
-              intervals.push(now - lastFrame);
-              lastFrame = now;
-              frames++;
-              maxTriangles = Math.max(maxTriangles, renderer.info.render.triangles);
-              maxDrawCalls = Math.max(maxDrawCalls, renderer.info.render.calls);
-              // Adapt only after sustained slow frames. Keep geometry, action
-              // timing and science intact; spend fewer pixels on the same view.
-              if (frames % 14 === 0 && renderScale > 0.65) {
-                const recent = intervals.slice(-12);
-                if (recent.reduce((sum, value) => sum + value, 0) / recent.length > 43) {
-                  renderScale = Math.max(0.65, renderScale * 0.82);
-                  renderer.setPixelRatio(renderScale);
-                  renderer.setSize(container.clientWidth, container.clientHeight, false);
-                }
-              }
-              if (elapsed < 1) frameId = requestAnimationFrame(frame);
-              else { resolvePending = undefined; resolve(); }
-            } catch (error) { resolvePending = undefined; reject(error); }
-          }
-          frameId = requestAnimationFrame(frame);
-        });
+    setPlaybackRate(value) {
+      const nextRate = Number(value);
+      if (!Number.isFinite(nextRate) || nextRate < .25 || nextRate > 2) return;
+      if (activeClip && !activeClip.paused) {
+        const now = performance.now();
+        activeClip.elapsedMs += (now - activeClip.lastTime) * playbackRate;
+        activeClip.lastTime = now;
       }
-      if (disposed) return;
-      draw(next.step, 1, previous.step);
-      options.onProgress?.(1);
-      lastMetrics = {
-        step: next.step, reducedMotion: isReduced(), frames, renderScale,
-        elapsedMs: Math.round(performance.now() - start),
-        meanFrameMs: intervals.length ? intervals.reduce((a, b) => a + b, 0) / intervals.length : null,
-        maxTriangles: Math.max(maxTriangles, renderer.info.render.triangles),
-        maxDrawCalls: Math.max(maxDrawCalls, renderer.info.render.calls),
-      };
-      container.dispatchEvent(new CustomEvent('kitchen:metrics', { bubbles: true, detail: lastMetrics }));
+      playbackRate = nextRate;
+      notifyPlayback();
     },
+    setPaused(value) {
+      const clip = activeClip;
+      if (!clip || isReduced() || clip.paused === Boolean(value)) return false;
+      clip.paused = Boolean(value);
+      if (clip.paused) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+        clip.pausedAt = performance.now();
+        setDrawingQuality(false);
+        draw(currentStep, currentElapsed, previousStep, currentContext);
+      } else {
+        clip.pausedMs += performance.now() - clip.pausedAt;
+        clip.lastTime = performance.now();
+        setDrawingQuality(true);
+        frameId = requestAnimationFrame(animateFrame);
+      }
+      notifyPlayback();
+      return true;
+    },
+    replayLastAction() {
+      if (!lastAction || activeClip || disposed) return Promise.resolve(false);
+      return playClip(lastAction.previous, lastAction.next, true);
+    },
+    inspect(view) {
+      if (!['front', 'left', 'right'].includes(view) || !playbackState().canInspect) return false;
+      inspectionView = view;
+      setDrawingQuality(false);
+      draw(currentStep, currentElapsed, previousStep, currentContext);
+      notifyPlayback();
+      return true;
+    },
+    getDiagnostics() {
+      return { ...lastMetrics, renderScale, motionRenderScale, stillRenderScale,
+        triangles: renderer.info.render.triangles, drawCalls: renderer.info.render.calls };
+    },
+    reset() {
+      cancel();
+      lastAction = undefined;
+      inspectionView = 'front';
+      currentContext = { kneaded: 0, previousKneaded: 0, target: readTrial().target };
+      setDrawingQuality(false);
+      draw(0, 1, 0, currentContext);
+      options.onProgress?.(0);
+      notifyPlayback();
+      if (!isReduced()) renderer.domElement.animate([{ opacity: .5 }, { opacity: 1 }], { duration: 240 });
+    },
+    transition(previous, next) { return playClip(previous, next); },
   };
 }

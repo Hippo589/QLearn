@@ -1,6 +1,8 @@
-# Verification register · 4 December 2026
+# Initial candidate verification · 4 December 2026
 
-Candidate source: `2f41186`, on `feat/low-poly-scone-lab`. This register distinguishes successful local verification from classroom acceptance. The permanent roadmap and later review-only commits do not change the measured app bundle.
+For the later observation, notebook and cooking-contact refinement, see [REFINEMENTS.md](REFINEMENTS.md) and [its review evidence](review/refinement/README.md). The results below are retained as the initial candidate’s historical record.
+
+Candidate source: development snapshot `2f41186`, subsequently published with its review evidence as `29dbf5106f0d9531239fbc8104259d9950068a4f` on `feat/low-poly-scone-lab`. This register distinguishes successful local verification from classroom acceptance. The permanent roadmap and later review-only commits do not change the measured app bundle.
 
 ## Environment and method
 

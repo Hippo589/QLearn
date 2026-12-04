@@ -1,5 +1,7 @@
 # Low-poly scone candidate: review evidence
 
+The later refinement has a separate [review gallery and verification record](refinement/README.md). This folder retains the initial candidate’s evidence.
+
 Captured from the production browser build on 4 December 2026. These are actual application renders, not generated concept pictures.
 
 - [Overview](overview.png)

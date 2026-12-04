@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createKitchenHand } from './kitchen-hands.js';
 
 const { lerp, smoothstep, clamp } = THREE.MathUtils;
 const cutterRadius = 0.176;
@@ -78,44 +79,6 @@ function mergeStaticChildren(group) {
   }
 }
 
-function skinHand(hand, root) {
-  hand.updateMatrixWorld(true);
-  const bones = [];
-  const parts = [];
-  root.traverse((object) => {
-    if (object.isBone) bones.push(object);
-    if (object.isMesh) parts.push(object);
-  });
-  const geometries = parts.map((part) => {
-    const geometry = colouredGeometry(part, part.matrixWorld);
-    const bone = bones.indexOf(part.parent);
-    const count = geometry.attributes.position.count;
-    const indices = new Uint16Array(count * 4);
-    const weights = new Float32Array(count * 4);
-    for (let index = 0; index < count; index++) {
-      indices[index * 4] = bone;
-      weights[index * 4] = 1;
-    }
-    geometry.setAttribute('skinIndex', new THREE.BufferAttribute(indices, 4));
-    geometry.setAttribute('skinWeight', new THREE.BufferAttribute(weights, 4));
-    return geometry;
-  });
-  const skin = new THREE.SkinnedMesh(mergeGeometries(geometries), new THREE.MeshStandardMaterial({
-    color: 0xffffff, vertexColors: true, roughness: .8, metalness: 0, flatShading: true,
-  }));
-  geometries.forEach((geometry) => geometry.dispose());
-  for (const part of parts) {
-    part.removeFromParent();
-    part.geometry.dispose();
-    part.material.dispose();
-  }
-  skin.add(root);
-  hand.add(skin);
-  skin.bind(new THREE.Skeleton(bones));
-  skin.castShadow = skin.receiveShadow = true;
-  // The small hands are always in the action frame; avoid recomputing skinned bounds.
-  skin.frustumCulled = false;
-}
 
 function pulse(time, start, peak, end) {
   return smoothstep(time, start, peak) - smoothstep(time, peak, end);
@@ -135,6 +98,8 @@ function keyframe(time, keys) {
 function makeDoughGeometry() {
   const geometry = new THREE.SphereGeometry(1, 28, 16).toNonIndexed();
   const points = geometry.attributes.position;
+  const sphere = Float32Array.from(points.array);
+  geometry.userData.sphere = sphere;
   const colours = [];
   for (let index = 0; index < points.count; index++) {
     const x = points.getX(index);
@@ -150,42 +115,64 @@ function makeDoughGeometry() {
   return geometry;
 }
 
-function makeRoundGeometry() {
-  const profile = [[0, 0], [.78, 0], [.95, .07], [1, .28], [.98, .48],
-    [1.015, .63], [.96, .85], [.78, 1], [.42, 1.04], [0, 1.04]];
-  const geometry = new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), 22).toNonIndexed();
+const ROUND_PROFILE = [[0, 0], [.72, 0], [.94, .055], [1, .18], [.985, .38],
+  [1.005, .53], [.985, .78], [.92, .94], [.72, 1.015], [.4, 1.055], [0, 1.045]];
+
+function roundSurface(x, y, z) {
+  const angle = Math.atan2(x, z);
+  const radius = Math.hypot(x, z);
+  const edge = 1 + .022 * Math.sin(angle * 7 + .3) + .012 * Math.cos(angle * 11);
+  return [x * edge, y + radius * (.014 * Math.sin(angle * 5) + .009 * Math.cos(angle * 9))
+    * smoothstep(y, .2, 1), z * edge];
+}
+
+function makeRoundGeometry(phiStart = 0, phiLength = Math.PI * 2) {
+  const geometry = new THREE.LatheGeometry(ROUND_PROFILE.map(([x, y]) => new THREE.Vector2(x, y)),
+    Math.round(28 * phiLength / (Math.PI * 2)), phiStart, phiLength).toNonIndexed();
   const points = geometry.attributes.position;
-  const colours = [];
+  const raw = new Float32Array(points.count * 3), baked = new Float32Array(points.count * 3);
   for (let index = 0; index < points.count; index++) {
-    const x = points.getX(index);
-    const y = points.getY(index);
-    const z = points.getZ(index);
-    const edge = 1 + 0.026 * Math.sin(x * 11 + z * 9) + 0.018 * Math.cos(z * 17 - x * 7);
-    points.setXYZ(index, x * edge, y + Math.hypot(x, z) * (edge - 1) * .4, z * edge);
-    const tone = .92 + .055 * Math.sin(x * 9 + z * 8) - .045 * pulse(y, .30, .47, .62);
-    colours.push(tone, tone, tone);
+    const x = points.getX(index), y = points.getY(index), z = points.getZ(index);
+    const radius = Math.hypot(x, z);
+    const rawRadius = y <= .055 || y >= .94 ? radius : 1;
+    raw.set([radius ? x * rawRadius / radius : 0, Math.min(y / .94, 1),
+      radius ? z * rawRadius / radius : 0], index * 3);
+    baked.set(roundSurface(x, y, z), index * 3);
   }
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+  geometry.userData.rawPositions = raw;
+  geometry.userData.bakedPositions = baked;
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(points.count * 3), 3));
+  colourRound(geometry, 0);
   geometry.computeVertexNormals();
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .5, 0), 1.25);
   return geometry;
 }
 
 function colourRound(geometry, heat) {
   if (geometry.userData.lastHeat === heat) return;
   geometry.userData.lastHeat = heat;
-  const points = geometry.attributes.position;
-  const colours = geometry.attributes.color;
-  const raw = new THREE.Color(palette.dough);
-  const baked = new THREE.Color(palette.crust);
-  const colour = new THREE.Color();
+  const points = geometry.attributes.position, colours = geometry.attributes.color;
+  const rawPositions = geometry.userData.rawPositions, bakedPositions = geometry.userData.bakedPositions;
+  const raw = new THREE.Color(palette.dough), baked = new THREE.Color(palette.crust), colour = new THREE.Color();
   for (let index = 0; index < points.count; index++) {
-    const y = points.getY(index);
-    const crust = .16 + .84 * smoothstep(y, .59, .96);
+    const offset = index * 3;
+    points.setXYZ(index, lerp(rawPositions[offset], bakedPositions[offset], heat),
+      lerp(rawPositions[offset + 1], bakedPositions[offset + 1], heat),
+      lerp(rawPositions[offset + 2], bakedPositions[offset + 2], heat));
+    const crust = .12 + .88 * smoothstep(points.getY(index), .63, .99);
     const tone = .96 + .025 * Math.sin(points.getX(index) * 9 + points.getZ(index) * 8);
     colour.copy(raw).lerp(baked, heat * crust).multiplyScalar(tone);
     colours.setXYZ(index, colour.r, colour.g, colour.b);
   }
-  colours.needsUpdate = true;
+  points.needsUpdate = colours.needsUpdate = true;
+}
+
+function topOfRound(radius) {
+  for (let i = ROUND_PROFILE.length - 1; i > 0; i--) {
+    const [r0, y0] = ROUND_PROFILE[i], [r1, y1] = ROUND_PROFILE[i - 1];
+    if (radius >= r0 && radius <= r1) return lerp(y0, y1, (radius - r0) / (r1 - r0));
+  }
+  return 1;
 }
 
 function makeCutSheet(scene, cutCount) {
@@ -205,7 +192,7 @@ function makeCutSheet(scene, cutCount) {
     outline.holes.push(hole);
   }
   const sheet = mesh(scene, new THREE.ExtrudeGeometry(outline, {
-    depth: .125, bevelEnabled: true, bevelSize: .008, bevelThickness: .008,
+    depth: .125, bevelEnabled: true, bevelSize: .003, bevelThickness: .002,
     bevelSegments: 1, curveSegments: 16,
   }), palette.dough);
   sheet.rotation.x = -Math.PI / 2;
@@ -213,135 +200,60 @@ function makeCutSheet(scene, cutCount) {
   return sheet;
 }
 
-// An articulated stylised hand keeps broad silhouettes consistent with the kitchen.
-// Each finger has two joints; its contact pose follows the dough's press/fold phase.
-function makeHand(scene, mirrored = false) {
-  const hand = new THREE.Group();
-  scene.add(hand);
-  const root = new THREE.Bone();
-  hand.add(root);
-  rounded(root, [.23, .09, .25], palette.skin, .035);
-  const fingers = [];
-  for (const [index, length] of [.115, .145, .135, .105].entries()) {
-    const joint = new THREE.Bone();
-    joint.position.set(-.083 + index * .054, 0, -.102);
-    root.add(joint);
-    rounded(joint, [.047, .067, length], palette.skin, .021).position.z = -length / 2;
-    const tip = new THREE.Bone();
-    joint.add(tip);
-    tip.position.z = -length;
-    rounded(tip, [.043, .060, .075], palette.skin, .020).position.z = -.028;
-    fingers.push([joint, tip]);
-  }
-  const thumb = new THREE.Bone();
-  thumb.position.set(-.125, -.006, .035);
-  thumb.rotation.y = .72;
-  root.add(thumb);
-  rounded(thumb, [.071, .073, .13], palette.skin, .028).position.z = -.045;
-  const cuff = rounded(root, [.25, .14, .15], palette.mint, .035);
-  cuff.position.set(0, .016, .17);
-  rounded(root, [.247, .143, .025], palette.navy, .009).position.set(0, .016, .103);
-  const sleeve = rounded(root, [.27, .16, .32], 0xe8ede4, .035);
-  sleeve.position.set(0, .028, .39);
-  skinHand(hand, root);
-  if (mirrored) hand.scale.x = -1;
-  return {
-    group: hand,
-    pose(visible, position, rotation = [0, 0, 0], curl = 0) {
-      hand.visible = visible;
-      if (!visible) return;
-      hand.position.set(...position);
-      hand.rotation.set(...rotation);
-      for (const [joint, tip] of fingers) {
-        joint.rotation.x = -curl * .62;
-        tip.rotation.x = -curl;
-      }
-      thumb.rotation.x = -curl * .28;
-    },
-  };
-}
 
 function makeCrumb(parent) {
-  const inspection = new THREE.Group();
-  parent.add(inspection);
-  const plate = mesh(inspection, new THREE.CylinderGeometry(.49, .45, .028, 40), 0xf6f2e5, .55);
+  const inspection = new THREE.Group(); inspection.name = 'SconeInspection'; parent.add(inspection);
+  const plate = mesh(inspection, new THREE.CylinderGeometry(.44, .405, .028, 36), 0xf6f2e5, .55);
   plate.position.y = .018;
-  const rim = mesh(inspection, new THREE.TorusGeometry(.465, .012, 5, 40), palette.mint);
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = .038;
-
+  const rim = mesh(inspection, new THREE.TorusGeometry(.417, .010, 5, 36), palette.mint);
+  rim.rotation.x = Math.PI / 2; rim.position.y = .038;
   const outline = new THREE.Shape();
-  outline.moveTo(-.25, .01);
-  outline.lineTo(-.265, .08);
-  outline.lineTo(-.243, .185);
-  outline.lineTo(-.17, .252);
-  outline.lineTo(-.045, .275);
-  outline.lineTo(.10, .267);
-  outline.lineTo(.215, .205);
-  outline.lineTo(.259, .10);
-  outline.lineTo(.25, .01);
+  const right = ROUND_PROFILE.map(([radius, height]) => roundSurface(radius, height, 0));
+  const left = [...ROUND_PROFILE].reverse().map(([radius, height]) => roundSurface(-radius, height, 0));
+  [...right, ...left].forEach(([x, y], index) => index ? outline.lineTo(x, y) : outline.moveTo(x, y));
   outline.closePath();
   const face = outline.clone();
-  const pores = [];
-  // Stable, irregular cavities. The same illustrative crumb serves all treatments.
-  for (let index = 0; index < 35; index++) {
-    const x = -.202 + ((index * 59) % 107) / 260;
-    const y = .044 + ((index * 71) % 101) / 570;
-    if (Math.abs(x) > .18 && y > .17) continue;
-    const radiusX = .007 + (index % 5) * .0024;
-    const radiusY = .006 + (index % 4) * .0026;
+  // Shared illustrative cavities: no treatment-dependent pore counts or measurements.
+  for (let index = 0; index < 32; index++) {
+    const x = -.76 + ((index * 59) % 107) / 70;
+    const y = .14 + ((index * 71) % 101) / 145;
+    const rx = .025 + index % 5 * .008, ry = .024 + index % 4 * .010;
     const hole = new THREE.Path();
     for (let vertex = 0; vertex < 7; vertex++) {
-      const angle = vertex * Math.PI * 2 / 7;
-      const irregular = 1 + .12 * Math.sin(vertex * 3 + index);
-      const px = x + Math.cos(angle) * radiusX * irregular;
-      const py = y + Math.sin(angle) * radiusY * irregular;
-      if (vertex === 0) hole.moveTo(px, py); else hole.lineTo(px, py);
+      const angle = vertex * Math.PI * 2 / 7, edge = 1 + .12 * Math.sin(vertex * 3 + index);
+      const px = x + Math.cos(angle) * rx * edge, py = y + Math.sin(angle) * ry * edge;
+      if (vertex) hole.lineTo(px, py); else hole.moveTo(px, py);
     }
-    hole.closePath();
-    face.holes.push(hole);
-    pores.push([x, y, radiusX, radiusY]);
+    hole.closePath(); face.holes.push(hole);
   }
-  const half = new THREE.Group();
-  inspection.add(half);
-  half.position.set(-.065, .045, .10);
-  half.rotation.y = .32;
-  const crust = mesh(half, new THREE.ExtrudeGeometry(outline, {
-    depth: .15, bevelThickness: .012, bevelSize: .012, bevelSegments: 1, steps: 1,
-  }), palette.crust);
-  crust.position.z = -.15;
-  const interior = mesh(half, new THREE.ExtrudeGeometry(face, {
-    depth: .009, bevelEnabled: false, curveSegments: 1,
-  }), 0xffe6b9);
-  interior.material = [interior.material, new THREE.MeshBasicMaterial({ color: 0xb48d54 })];
-  interior.position.z = .030;
-  const backing = mesh(half, new THREE.ShapeGeometry(outline), 0xb48a51);
-  backing.material = new THREE.MeshBasicMaterial({ color: 0x9d783f });
-  backing.position.z = .031;
-  // A thin toasted lip makes the cut face read as a split baked scone.
-  const lipPoints = outline.getPoints(20).map((point) => new THREE.Vector3(point.x, point.y, .043));
-  const lip = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(lipPoints),
-    new THREE.LineBasicMaterial({ color: 0xbb7c3e }));
-  half.add(lip);
-  const second = half.clone();
-  inspection.add(second);
-  second.position.set(.16, .045, -.14);
-  second.rotation.y = Math.PI + .22;
-  inspection.userData.halves = [half, second];
-  inspection.userData.plate = plate;
-  inspection.userData.rim = rim;
+  const halves = [true, false].map((front) => {
+    const half = new THREE.Group(); inspection.add(half);
+    const shellGeometry = makeRoundGeometry(front ? -Math.PI / 2 : Math.PI / 2, Math.PI);
+    colourRound(shellGeometry, 1);
+    const shell = mesh(half, shellGeometry, 0xffffff); shell.material.vertexColors = true;
+    const interiorGeometry = new THREE.ExtrudeGeometry(face, { depth: .035, bevelEnabled: false, curveSegments: 1 });
+    if (!front) interiorGeometry.scale(1, 1, -1);
+    const interior = mesh(half, interiorGeometry, 0xffe7bc, .9);
+    interior.material.side = THREE.DoubleSide;
+    interior.material = [interior.material, new THREE.MeshBasicMaterial({ color: 0xae8650, side: THREE.DoubleSide })];
+    const backing = new THREE.Mesh(new THREE.ShapeGeometry(outline),
+      new THREE.MeshBasicMaterial({ color: 0x936b3d, side: THREE.DoubleSide }));
+    backing.position.z = front ? .043 : -.043; half.add(backing);
+    half.scale.set(cutterRadius + .012, .225, cutterRadius + .012);
+    half.position.y = .033;
+    return half;
+  });
+  inspection.userData.halves = halves; inspection.userData.plate = plate; inspection.userData.rim = rim;
   const crumbs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0),
-    new THREE.MeshStandardMaterial({ color: 0xe3bd7d, roughness: .95, flatShading: true }), 14);
-  inspection.add(crumbs);
+    new THREE.MeshStandardMaterial({ color: 0xe3bd7d, roughness: .95, flatShading: true }), 12);
+  inspection.add(crumbs); inspection.userData.crumbs = crumbs;
   const transform = new THREE.Object3D();
   for (let index = 0; index < crumbs.count; index++) {
     const angle = index * 2.4;
-    transform.position.set(Math.cos(angle) * (.30 + index % 3 * .032), .045,
-      Math.sin(angle) * (.28 + index % 4 * .018));
-    transform.scale.set(.008 + index % 3 * .003, .004, .006 + index % 4 * .002);
-    transform.rotation.set(0, angle, 0);
-    transform.updateMatrix();
-    crumbs.setMatrixAt(index, transform.matrix);
+    transform.position.set(Math.cos(angle) * (.27 + index % 3 * .025), .034,
+      Math.sin(angle) * (.25 + index % 4 * .018));
+    transform.scale.set(.006 + index % 3 * .003, .003, .005 + index % 4 * .002);
+    transform.rotation.set(0, angle, 0); transform.updateMatrix(); crumbs.setMatrixAt(index, transform.matrix);
   }
   return inspection;
 }
@@ -401,9 +313,17 @@ function makeOven(scene) {
   return { group: oven, door, lamp };
 }
 
-export function createPreparation(scene, _handAsset, kit) {
-  const rightHand = makeHand(scene);
-  const leftHand = makeHand(scene, true);
+export function createPreparation(scene, _handAsset, kit, { bowl } = {}) {
+  const rightHand = createKitchenHand(scene, { name: 'PreparationRightHand' });
+  const leftHand = createKitchenHand(scene, { mirrored: true, name: 'PreparationLeftHand' });
+  let bowlGrip;
+  if (bowl) {
+    bowl.updateWorldMatrix(true, true);
+    const bounds = new THREE.Box3().setFromObject(bowl);
+    bowlGrip = bowl.worldToLocal(new THREE.Vector3(bounds.min.x - .01, bounds.max.y - .075, .05)).toArray();
+  }
+  const rightMitt = createKitchenHand(scene, { mitten: true, name: 'RightOvenMitt' });
+  const leftMitt = createKitchenHand(scene, { mirrored: true, mitten: true, name: 'LeftOvenMitt' });
   const scraper = kit.getObjectByName('BowlScraper');
   const guide = kit.getObjectByName('ThicknessGuide');
   for (const prop of [scraper, guide]) {
@@ -414,6 +334,7 @@ export function createPreparation(scene, _handAsset, kit) {
   guide.position.set(1.03, .018, .24);
   const doughGeometry = makeDoughGeometry();
   const restVertices = Float32Array.from(doughGeometry.attributes.position.array);
+  const sphereVertices = doughGeometry.userData.sphere;
   const dough = mesh(scene, doughGeometry, palette.dough);
   dough.material.vertexColors = true;
   dough.name = 'WorkingDough';
@@ -456,14 +377,14 @@ export function createPreparation(scene, _handAsset, kit) {
   const rounds = cutLocations.map(() => {
     const round = mesh(tray, roundGeometry, 0xffffff);
     round.material.vertexColors = true;
-    // Short irregular scored lines read as crust cracks once the batch browns.
+    // Irregular cracks follow the same cap profile as the baked round.
     const crackPoints = [];
     for (let index = 0; index < 3; index++) {
       const angle = index * 2.3;
       const points = Array.from({ length: 5 }, (_, vertex) => {
         const radius = .13 + vertex * .13;
-        return new THREE.Vector3(Math.cos(angle + .12 * Math.sin(vertex * 2)) * radius,
-          1.065 - Math.max(0, radius - .42) * .10, Math.sin(angle + .12 * Math.sin(vertex * 2)) * radius);
+        return new THREE.Vector3(...roundSurface(Math.cos(angle + .12 * Math.sin(vertex * 2)) * radius,
+          topOfRound(radius) + .012, Math.sin(angle + .12 * Math.sin(vertex * 2)) * radius));
       });
       for (let vertex = 1; vertex < points.length; vertex++)
         crackPoints.push(points[vertex - 1], points[vertex]);
@@ -485,7 +406,7 @@ export function createPreparation(scene, _handAsset, kit) {
   rounded(liftTool, [.37, .016, .35], 0xb4c7c3, .008, .35, .45);
   rounded(liftTool, [.055, .033, .35], palette.mint, .016).position.z = .30;
 
-  return (step, time = 1, previousStep = step) => {
+  return (step, time = 1, previousStep = step, context = {}) => {
     const mixing = step === 4;
     const transfer = step === 5 && previousStep === 4;
     const kneading = (step === 5 || step === 6) && previousStep === 5;
@@ -493,44 +414,62 @@ export function createPreparation(scene, _handAsset, kit) {
     const cutting = step === 8;
     const baking = step === 9;
     const done = step === 10;
-    const combine = mixing ? smoothstep(time, .13, .91) : 1;
+    const combine = mixing ? smoothstep(time, .10, .92) : 1;
+    const currentKneads = Math.max(0, Number(context.kneaded) || 0);
+    const priorKneads = Math.max(0, Number(context.previousKneaded ?? Math.max(0, currentKneads - 1)));
+    const worked = kneading ? lerp(priorKneads, currentKneads, smoothstep(time, .18, .94)) : currentKneads;
+    // Cosmetic cohesion is restrained; the model makes no numerical food prediction.
+    const cohesion = 1 - Math.exp(-worked / 8);
+    const seam = 1 - Math.exp(-worked);
     const moveDough = transfer ? smoothstep(time, .13, .91) : 1;
     const pressure = kneading ? pulse(time, .17, .38, .57) : 0;
     const folding = kneading ? pulse(time, .47, .67, .94) : 0;
-    const foldTurn = kneading ? smoothstep(time, .45, .84) * Math.PI : 0;
     const foldSettle = kneading ? 1 - smoothstep(time, .85, 1) : 0;
+    const foldAdvance = kneading ? smoothstep(time, .47, .78) * foldSettle : 0;
     const flatten = shaping ? smoothstep(time, .10, .93) : 0;
-    const doughWidth = lerp(.44, .56, flatten);
-    const doughDepth = lerp(.35, .48, flatten);
-    const doughHeight = lerp(.245, .125, flatten);
-    dough.visible = step >= 4 && step < 8 && !(shaping && time >= .995);
+    const workWidth = .42, workDepth = .34, workHeight = .265;
+    dough.visible = step >= 4 && step < 8;
     dough.position.set(mixing ? 0 : moveDough * .38,
       mixing ? .23 : lerp(.23, .025, moveDough) + (transfer ? Math.sin(moveDough * Math.PI) * .38 : 0), 0);
-    dough.scale.setScalar(mixing ? Math.max(.005, combine) : 1);
+    // Cube-root scaling makes the core and remaining clumps exchange apparent volume.
+    dough.scale.setScalar(mixing ? Math.cbrt(Math.max(.001, combine)) : 1);
     const points = doughGeometry.attributes.position;
     if (dough.visible) {
-    for (let index = 0; index < points.count; index++) {
-      const x = restVertices[index * 3];
-      const y = restVertices[index * 3 + 1];
-      const z = restVertices[index * 3 + 2];
-      const localContact = Math.exp(-(x * x * 2.8 + (z + .12) ** 2 * 2));
-      const lip = smoothstep(-z, .10, .96);
-      const baseY = y * doughHeight * (1 - pressure * .24 * localContact);
-      const baseZ = z * doughDepth - pressure * y * .07;
-      const bend = foldTurn * lip;
-      const bentY = .12 + (baseY - .12) * Math.cos(bend) - baseZ * Math.sin(bend);
-      const bentZ = (baseY - .12) * Math.sin(bend) + baseZ * Math.cos(bend);
-      points.setXYZ(index, x * doughWidth * (1 + pressure * .09),
-        lerp(baseY, bentY, foldSettle), lerp(baseZ, bentZ, foldSettle));
-    }
-    points.needsUpdate = true;
-    // Flat shading derives face normals in the shader from the deformed positions.
+      for (let index = 0; index < points.count; index++) {
+        const offset = index * 3;
+        const sx = sphereVertices[offset], sy = sphereVertices[offset + 1], sz = sphereVertices[offset + 2];
+        const x = lerp(restVertices[offset], sx, cohesion * .48);
+        const y = restVertices[offset + 1];
+        const z = lerp(restVertices[offset + 2], sz, cohesion * .48);
+        const localContact = Math.exp(-(x * x * 2.8 + (z + .12) ** 2 * 2));
+        // A bounded upper-lip field keeps the underside anchored and avoids turning
+        // the closed dough volume inside itself at the end of the fold.
+        const lip = smoothstep(-z, .10, .96) * smoothstep(y, .12, .65);
+        const creaseMask = seam * Math.exp(-(((z - .08 - .10 * x * x) / .115) ** 2)) * smoothstep(y, .45, .8);
+        const crease = -.016 * creaseMask;
+        const baseY = y * workHeight * (1 - pressure * .24 * localContact) + crease;
+        const baseZ = z * workDepth - pressure * y * .07;
+        // Lift peaks before the forward press, then settles under the palm. The
+        // forward displacement stays below the lip field's inversion threshold.
+        const bentY = baseY + .27 * folding * lip;
+        const bentZ = baseZ + .18 * foldAdvance * lip;
+        const angle = Math.atan2(-sz, sx);
+        const sheetEdge = 1 + .018 * Math.sin(angle * 7) + .012 * Math.cos(angle * 11);
+        const sheetY = .125 * smoothstep(sy, -.16, .16);
+        points.setXYZ(index,
+          lerp(x * workWidth * (1 + pressure * .09), sx * .56 * sheetEdge, flatten),
+          lerp(bentY, sheetY, flatten),
+          lerp(bentZ, sz * .48 * sheetEdge, flatten));
+        const tone = .94 + .045 * Math.max(0, sy) - .085 * creaseMask * (1 - flatten);
+        doughGeometry.attributes.color.setXYZ(index, tone, tone, tone);
+      }
+      points.needsUpdate = doughGeometry.attributes.color.needsUpdate = true;
     }
 
-    rightHand.pose(false, [0, 0, 0]);
-    leftHand.pose(false, [0, 0, 0]);
+    rightHand.pose(false); leftHand.pose(false);
+    rightMitt.pose(false); leftMitt.pose(false);
     if (kneading && time > .015 && time < .985) {
-      const palmY = keyframe(time, [[0, .62], [.18, .30], [.38, .247], [.50, .29], [.60, .37], [.71, .42], [.84, .28], [1, .67]]);
+      const palmY = keyframe(time, [[0, .62], [.18, .32], [.38, .265], [.50, .29], [.60, .37], [.71, .42], [.84, .28], [1, .67]]);
       const palmZ = keyframe(time, [[0, .70], [.18, .19], [.40, .025], [.52, -.10], [.62, -.02], [.76, .24], [.85, .22], [1, .80]]);
       rightHand.pose(true, [.46 + folding * .15, palmY, palmZ], [-.08 + folding * .4, -.07, -.02], folding * .72);
       const support = smoothstep(time, 0, .17) - smoothstep(time, .82, 1);
@@ -549,19 +488,30 @@ export function createPreparation(scene, _handAsset, kit) {
     const stir = time * Math.PI * 5;
     spoon.position.set(.31 * Math.cos(stir) * (1 - combine * .3), .34 + .025 * Math.sin(stir * 2),
       .24 * Math.sin(stir) * (1 - combine * .3));
-    spoon.rotation.set(.17, -stir + .3, -.26);
+    spoon.rotation.set(.17, Math.sin(stir) * .35, -.26);
+    if (mixing && time > .02 && time < .96) {
+      // Fingers point down the shaft; the palm sits behind it so the sleeve exits above the bowl.
+      rightHand.follow(spoon, [0, .40, -.045], { rotation: [-Math.PI / 2, 0, 0], curl: .95,
+        reach: smoothstep(time, .02, .12) - smoothstep(time, .86, .96) });
+      if (bowlGrip) leftHand.follow(bowl, bowlGrip, { rotation: [0, -.15, Math.PI / 2], curl: .55 });
+      else leftHand.pose(true, [-.9, .64, .05], [0, -.15, Math.PI / 2], .55);
+    }
     if (transfer) {
       scraper.position.set(dough.position.x, dough.position.y - .01, -.18);
-      scraper.rotation.set(-Math.PI / 2 + .15, -.1, 0);
+      scraper.rotation.set(Math.PI / 2, -.1, 0);
+      rightHand.follow(scraper, [0, .087, -.013], { visible: time > .015 && time < .98,
+        rotation: [-Math.PI / 2, 0, 0], curl: .85, reach: smoothstep(time, 0, .10) - smoothstep(time, .89, 1) });
+      if (bowlGrip) leftHand.follow(bowl, bowlGrip, { visible: time > .02 && time < .94,
+        rotation: [0, -.15, Math.PI / 2], curl: .55 });
     }
-    clumps.visible = mixing && time > .025 && combine < .98;
+    clumps.visible = mixing && time > .005 && combine < 1;
     if (clumps.visible) {
       for (let index = 0; index < clumps.count; index++) {
         const angle = index * 2.39 + stir * .7;
         const radius = .38 * (1 - combine * .86);
         clumpTransform.position.set(Math.cos(angle) * radius, .25 + index % 3 * .025, Math.sin(angle) * radius);
         clumpTransform.rotation.y = stir + index;
-        clumpTransform.scale.setScalar((.10 + index % 3 * .022) * (1 - combine * .75));
+        clumpTransform.scale.setScalar((.13 + index % 3 * .022) * Math.cbrt(Math.max(0, 1 - combine)));
         clumpTransform.updateMatrix();
         clumps.setMatrixAt(index, clumpTransform.matrix);
       }
@@ -583,40 +533,49 @@ export function createPreparation(scene, _handAsset, kit) {
         [-.05, 0, 0], .08);
     }
     sheets.forEach((sheet, count) => {
-      sheet.visible = (shaping && time >= .995 && count === 0)
-        || (cutting && cutCount === count)
+      sheet.visible = (cutting && cutCount === count)
         || (baking && count === cutLocations.length && time < .23);
       sheet.position.x = .38 + (baking ? smoothstep(time, .02, .23) * 1.9 : 0);
     });
 
     tray.visible = step >= 8;
-    const heat = baking ? smoothstep(time, .37, .69) : Number(done);
-    const loading = baking ? smoothstep(time, .14, .33) - smoothstep(time, .75, .90) : 0;
-    const inspection = baking ? smoothstep(time, .89, 1) : Number(done);
-    const openDoor = baking ? smoothstep(time, .025, .13) - smoothstep(time, .33, .38)
-      + smoothstep(time, .69, .75) - smoothstep(time, .90, .98) : 0;
-    oven.group.visible = baking && time < .985;
+    const heat = baking ? smoothstep(time, .34, .56) : Number(done);
+    const loading = baking ? smoothstep(time, .14, .32) - smoothstep(time, .62, .76) : 0;
+    const inspection = baking ? smoothstep(time, .76, 1) : Number(done);
+    const openDoor = baking ? smoothstep(time, .025, .13) - smoothstep(time, .32, .36)
+      + smoothstep(time, .57, .62) - smoothstep(time, .76, .83) : 0;
+    oven.group.visible = baking && time < .84;
     // The oven is framed during loading and baking, then yields to the crumb close-up.
     oven.group.scale.setScalar(baking ? Math.max(.001, smoothstep(time, 0, .06)) : 1);
     oven.door.rotation.x = openDoor * Math.PI * .52;
     oven.lamp.intensity = oven.group.visible ? 2.2 : 0;
     tray.position.set(0, loading * .075, trayBenchZ - loading * .99 + inspection * .62);
+    if (baking) {
+      const loadingGrip = smoothstep(time, .065, .13) - smoothstep(time, .29, .35);
+      const unloadingGrip = smoothstep(time, .57, .625) - smoothstep(time, .755, .79);
+      const grip = Math.max(loadingGrip, unloadingGrip);
+      const visible = grip > 0;
+      const mittenY = tray.position.y + .16 + .16 * (1 - grip);
+      const mittenZ = tray.position.z + .48 + .45 * (1 - grip);
+      rightMitt.pose(visible, [.64, mittenY, mittenZ], [-.12, -.12, 0], .2);
+      leftMitt.pose(visible, [-.64, mittenY, mittenZ], [-.12, .12, 0], .2);
+    }
     crumb.visible = inspection > 0;
     crumb.position.set(.22, .018, .62);
     crumb.scale.setScalar(1);
-    const plateArrival = smoothstep(inspection, 0, .28);
-    crumb.userData.plate.scale.setScalar(Math.max(.001, plateArrival));
-    crumb.userData.rim.scale.setScalar(Math.max(.001, plateArrival));
-    const separated = smoothstep(inspection, .42, 1);
+    const plateArrival = smoothstep(inspection, 0, .30);
+    crumb.userData.plate.position.x = crumb.userData.rim.position.x = .85 * (1 - plateArrival);
+    const separated = smoothstep(inspection, .66, 1);
+    crumb.userData.crumbs.visible = inspection > .70;
     crumb.userData.halves.forEach((half, index) => {
-      half.visible = inspection >= .48;
-      half.position.x = index ? .07 + separated * .09 : -.02 - separated * .045;
-      half.position.z = index ? -.08 - separated * .06 : .03 + separated * .07;
-      half.scale.setScalar(.78 + .22 * separated);
+      half.visible = inspection >= .66;
+      half.position.x = (index ? .12 : -.12) * separated;
+      half.position.z = (index ? -.07 : .17) * separated;
+      half.rotation.y = (index ? -.15 : Math.PI * .92) * separated;
     });
-    knife.visible = inspection > .25 && inspection < .79;
-    knife.position.set(.22, .40 - smoothstep(inspection, .29, .48) * .30
-      + smoothstep(inspection, .53, .79) * .38, .62);
+    knife.visible = inspection > .48 && inspection < .84;
+    knife.position.set(.22, .40 - smoothstep(inspection, .49, .65) * .30
+      + smoothstep(inspection, .69, .84) * .38, .62);
     if (knife.visible) rightHand.pose(true, [.62, knife.position.y + .055, .68],
       [0, Math.PI / 2, 0], .55);
     liftTool.visible = false;
@@ -631,14 +590,20 @@ export function createPreparation(scene, _handAsset, kit) {
       round.position.set(lerp(startX, x, placement), lift + lerp(.025, .047, placement),
         lerp(startZ - tray.position.z, z, placement));
       round.scale.set(cutterRadius + heat * .012, height, cutterRadius + heat * .012);
+      round.rotation.y = index * .61 * heat;
       round.userData.cracks.visible = heat > .48;
       if (index === 2 && inspection > 0) {
-        const take = smoothstep(inspection, .02, .36);
+        const take = smoothstep(inspection, .14, .45);
         round.position.x = lerp(x, .22, take);
-        round.position.y = lerp(.047, .063 - tray.position.y, take) + Math.sin(take * Math.PI) * .26;
+        round.position.y = lerp(.047, .051 - tray.position.y, take) + Math.sin(take * Math.PI) * .26;
         round.position.z = lerp(z, .62 - tray.position.z, take);
-        round.scale.multiplyScalar(lerp(1, 1.40, take));
-        round.visible = inspection < .49;
+        round.rotation.y *= 1 - take;
+        round.visible = inspection < .66;
+        if (inspection > .14 && inspection < .48) {
+          liftTool.visible = true;
+          liftTool.position.set(round.position.x, round.position.y + tray.position.y - .009, round.position.z + tray.position.z);
+          rightHand.pose(true, [liftTool.position.x, liftTool.position.y + .08, liftTool.position.z + .36], [-.16, 0, 0], .55);
+        }
       }
       if (cutting && index === location && localTime >= .50 && localTime < .98) {
         liftTool.visible = true;

@@ -1,26 +1,46 @@
-# Tasks
+# Task register
 
-Use the [lemonade scones completion run sheet](SCONE_RUN_SHEET.md) for the order of work and the evidence needed to close each stage.
+Use the [master plan](MASTER_PLAN.md) for dependencies, [scone run sheet](SCONE_RUN_SHEET.md) for observable checks, and [progress register](PROGRESS.md) for dated evidence. A checked implementation item is not a claim of educator acceptance. Update current-revision verification only after the results are recorded.
 
-- [x] Local readiness audit and Git remote verification
-- [x] Locate originals 02–10 and inventory their activities and controls
-- [x] Establish opt-in local browser baselines for all nine originals
-- [x] Establish modular project, pinned dependencies and browser tests
-- [x] Implement the complete bowl-to-crumb cooking sequence for local review
-- [ ] Verify early QLearn packaging approach
-- [ ] Select visual references and licensed assets; register provenance
-- [ ] Realistic bowl, bench, packaging, hands and oven
-- [ ] Flour stream, dust and accumulation
-- [ ] Cream viscosity, pooling and coating
-- [ ] Lemonade transparency, bubbles and splash
-- [ ] Mixing: wet patches, clumps, cohesive dough
-- [ ] Transfer, press/stretch/fold, shape and cut
-- [ ] Oven loading, rise, cracking, browning, removal
-- [ ] Crumb inspection and treatment comparison
-- [ ] Microscopic gluten model and scientific review
-- [ ] Mouse/touch interaction, keyboard alternatives, reduced motion, audio controls
-- [x] Restore scone prediction gate, conceptual comparison, preparation checks, printable observation sheet and seven-stage mystery
-- [ ] Verify full activity parity, including print output and end-to-end baselines for simulations 03–10
-- [ ] Offline package, performance and visual review
-- [ ] Actual QLearn acceptance test by educator
-- [ ] Reuse engine across remaining eight simulations after approval
+## Established foundations
+
+These items were present before the low-poly refinement and have historical evidence in the progress register.
+
+- [x] Local readiness audit and Git remote verification in the earlier development environment.
+- [x] Inventory the educational activities and controls in originals 02–10.
+- [x] Establish opt-in local browser baselines for the nine originals.
+- [x] Establish the modular Three.js/Vite project, pinned dependencies and browser tests.
+- [x] Implement a bowl-to-crumb cooking sequence for local review.
+- [x] Restore scone predictions, conceptual comparisons, preparation checks, blank printable observations and the seven-stage mystery.
+
+## Agreed low-poly revision
+
+- [x] Update permanent instructions, roadmap, visual style, assumptions, performance targets and acceptance rules.
+- [x] Verify the build and browser baseline in the current environment.
+- [x] Review the coherent low-poly bench, bowl, packaging, hands, tools and oven from the learner's camera.
+- [x] Review flour grains, dust and accumulation.
+- [x] Review cream flow, pooling and coating.
+- [x] Review distinct lemonade flow, splash, bubbles and settling.
+- [x] Review mixing from wet patches and clumps into gathered dough.
+- [x] Review transfer and gentle press/fold contact, shaping and matching cutter holes.
+- [x] Review tray loading, compressed baking, rise, colour change, removal and crumb inspection.
+- [x] Verify exactly 3, 10 and 20 kneads, action locking, repeated runs and reset.
+- [x] Verify Science Vision is conceptual, clearly labelled and educationally consistent.
+- [x] Verify mouse/touch, keyboard, narrow layout, focus, reduced motion, optional sound and WebGL fallback.
+- [x] Verify educational coverage, comparisons, print and the full mystery against the authorised source.
+- [x] Inspect browser stills and motion for the revised sequence; record defects and fixes.
+- [x] Verify the packaged build under a nested URL with external requests blocked.
+- [x] Record package size, load measurements and active rendering performance with environment details.
+
+## External acceptance and rollout
+
+These are separate from local development and may not be marked complete without the required external evidence.
+
+- [ ] Educator review of low-poly visual quality and classroom usability.
+- [ ] Educator scientific review of the current candidate.
+- [ ] Performance and input checks on representative student hardware.
+- [ ] Actual QLearn delivery trial through the authorised route.
+- [ ] Accept Simulator 02 and close its critical defects.
+- [ ] Reuse the accepted engine for Simulators 03–10, retaining each original's activities and controls.
+
+Continue useful local work while external checks are pending. Use [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) to report what is implemented, verified and accepted.

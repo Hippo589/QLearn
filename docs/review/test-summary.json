@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-04",
+  "code_revision": "2f41186",
+  "regression": {
+    "startTime": "2026-12-04T02:04:59.352Z",
+    "duration": 77146.70300000001,
+    "expected": 12,
+    "skipped": 9,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "original_simulator_02_baseline": {
+    "startTime": "2026-12-04T02:07:09.068Z",
+    "duration": 6378.272,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "note": "Nine original-source tests skip in the ordinary suite because private originals are opt-in. Simulator 02 was separately supplied and passed. Simulators 03\u201310 were not rebuilt or reverified this turn."
+}

@@ -1,25 +1,33 @@
-# Lemonade scones simulation completion run sheet
+# Lemonade scones completion run sheet
 
-Finish Simulator 02, the gluten development investigation. The learner must be able to predict an outcome, make and inspect a virtual batch, compare the three kneading treatments, prepare for the practical and complete the mystery. The prototype now renders the cooking sequence through crumb inspection. Use the [progress register](PROGRESS.md) for the latest visual evidence and gaps.
+Complete Simulator 02 as a polished low-poly slice. The learner must predict an outcome, make and inspect a virtual batch, compare 3/10/20 kneading treatments, prepare for the practical and complete the mystery. The existing sequence is the foundation. Verify the revised version using the evidence below; use [PROGRESS.md](PROGRESS.md) for actual results.
 
-| Order | Build | Evidence before closing the task |
+| Order | Work | Evidence before closing the task |
 | --- | --- | --- |
-| 1 | **Ingredient pours.** Set the visual reference and camera for the bench. Refine flour dust and accumulation. Add thickened cream with a slow, opaque stream that pools and coats the flour. Add translucent, carbonated lemonade with bubbles, a brief splash and settling. Use Blender for asset authoring and baked motion where it suits the effect. Register the provenance of any new assets. | Inspect the start, impact and settled state of each pour in browser recordings. Ingredients remain inside the bowl and carry forward into mixing. Verify each action, reduced-motion state, repeated input and reset in Playwright. |
-| 2 | **Mix and transfer.** Animate the utensil drawing liquid into dry flour, wet clumps forming, cohesive dough gathering and transfer to the work surface. | Review close-ups of utensil contact and the transfer. The wet and dry mixture progresses continuously into dough. Confirm a reset from the mixed or transferred state returns the bench to an empty bowl. |
-| 3 | **Knead, shape and cut.** Animate gentle pressing and folding with hand contact and visible dough deformation. Preserve 3, 10 and 20 kneads. Shape to 2.5 cm and cut with the same 6 cm cutter in each treatment. | Run all three treatments and verify the exact knead counts. Review hand and tool contact, clipping and continuity. Verify rapid input cannot count extra actions or skip a stage. |
-| 4 | **Bake and inspect.** Animate tray loading, time-compressed rise and browning, removal and crumb inspection. Show consistent oven settings of 200 °C fan-forced for 15 minutes. Give each treatment a qualitative crumb outcome. | Review the loading, baking and cut-crumb close-ups. Check the appearance changes continuously and clearly distinguish compressed simulation time from recipe time. Verify that outcomes carry the correct treatment and generate no modelled height readings. |
-| 5 | **Education and accessibility.** Verify learning and cooking routes against the authorised Simulator 02 original. Cover the quick check, prediction gate, conceptual gluten comparison, unique sorted trial rows, preparation checks, blank printable sheet and seven-stage mystery. Finish keyboard and touch operation, focus and feedback, reduced motion, WebGL fallback and mute if audio ships. | Pass the original baseline and corresponding rebuild tests. Inspect the printed worksheet and check the full activity on desktop and a narrow touch layout. Confirm real observations remain separate from model outputs and teacher preview is absent. |
-| 6 | **Package and test delivery.** Build the distributable, check licences, and exercise every stage under a nested URL with external requests blocked. Test on representative student hardware and record measured frame rate. | Clean build and test results, inspected screenshots and recordings, documented hardware and frame rate against the 30 fps target, and a package that serves all assets locally. Fix critical defects and repeat affected checks. |
-| 7 | **QLearn acceptance.** Have an educator test the packaged build through the authorised QLearn delivery route and review the science and visual quality. | Record the delivery environment, educator decision and any defects. Close the simulation after acceptance and after critical defects are resolved. |
+| 1 | Ingredient pours: coherent bench, bowl and containers; flour grains/dust; slower opaque cream with pooling/coating; distinct lemonade with splash and bubbles. | Inspect start, impact and settled frames and motion. Contents remain visible and inside the bowl, carry into mixing and restore on reset. Full and reduced motion reach equivalent states. |
+| 2 | Mix and transfer: utensil draws liquid and flour into clumps, gathers dough and transfers it to the worktop. | Review tool contact, continuity and framing. Reset from mixed/transferred states returns to an empty bowl with initial props. |
+| 3 | Knead, shape and cut: gentle approach, press, fold and release; consistent 2.5 cm shaping and 6 cm cutter. | Exact 3/10/20 counts in full workflows; no extra count from rapid input. Inspect hand/dough contact, matching cutter holes and each round's tray movement. |
+| 4 | Bake and inspect: tray load, door, compressed bake, progressive rise/colour, removal and crumb view. | Review all motion and the settled cut face. Show recipe conditions of 200 °C fan-forced for 15 minutes separately from animation duration. Keep outcome qualitative; do not invent measured heights. |
+| 5 | Science and learning: conceptual Science Vision, quick check, prediction gate, comparisons, preparation and mystery. | Verify against the authorised original and coverage inventory. Confirm sorted unique treatment records, blank printed observations, all seven mystery decisions and restart. No teacher preview. |
+| 6 | Input and feedback: mouse/touch, keyboard, focus, clear action state, reduced motion, optional sound and fallback. | Desktop and narrow-layout checks; full/reduced-motion equivalence; sound starts muted and mute works if included; essential learning remains usable without WebGL. |
+| 7 | Package and local review: production build, local assets/licences, nested delivery and measured rendering. | Clean build and relevant browser results; inspected stills and motion; no external requests; package/load/frame-time evidence with environment details. Fix critical defects and repeat affected checks. |
+| 8 | External acceptance: educator review, representative student device and authorised QLearn delivery. | Record the candidate version, environment, measurements, scientific/visual corrections and educator decision. Do not close this stage from a local preview alone. |
 
 ## Working through the run sheet
 
-Follow the [art direction and animation asset list](ANIMATION_ASSETS.md) when creating or revising models for each stage.
+Use the [style guide](VISUAL_STYLE_GUIDE.md) and [asset/action list](ANIMATION_ASSETS.md). Run relevant regression checks after material changes; inspect motion as well as settled screenshots. Keep small reviewable changes and record concrete defects and fixes. Follow [AUTONOMY_RULES.md](AUTONOMY_RULES.md) and continue useful local work while an external check is pending.
 
-Use [the task checklist](TASKS.md) for status and [the progress register](PROGRESS.md) for dates, commits, tests, visual evidence and blockers. Run `npm.cmd run build` and `npm.cmd test` after each functional change. For source comparisons, follow the opt-in instructions in [Testing](TESTING.md). Keep reviewable commits and continue through independent work while any external dependency is pending.
-
-The first slice keeps the source recipe and fair-test controls. Local development can proceed through packaging while educator review and the authorised QLearn trial are being arranged. Work on Simulators 03–10 begins after the scone slice is accepted, as specified in [the master plan](MASTER_PLAN.md).
+The source recipe and fair-test controls stay fixed. Local development can proceed through packaging before educator review and the authorised QLearn trial. Simulators 03–10 follow first-slice acceptance.
 
 ## Educator trial
 
-Use the authorised QLearn delivery route on a representative student device. From a fresh session, make a prediction and run a complete 3-knead batch, then reveal the 10- and 20-knead comparisons. Check that the practical sheet prints with blank observation cells and that the mystery restarts. Repeat the cooking controls with keyboard and touch where available. Check loading, animation legibility and the fallback if WebGL is unavailable. Record the browser and device, measured animation frame rate, scientific or visual corrections, and the release decision in the progress register. Keep any restricted URLs and student details out of the public repository.
+Use the approved QLearn delivery route on a representative student device. From a fresh session:
+
+1. Make a prediction and run a complete 3-knead batch, then compare 10 and 20 kneads.
+2. Review ingredient differences, the gentle press/fold, cutting, baking and crumb visibility.
+3. Open Science Vision and check that its explanation is useful and explicitly conceptual.
+4. Complete preparation checks, print the guide with blank observation cells, and finish/restart the mystery.
+5. Exercise keyboard and touch where available, reduced motion and optional sound. Check fallback if WebGL is unavailable.
+6. Record load, active-animation performance, device/browser class, necessary teaching corrections and the acceptance decision.
+
+Keep restricted delivery URLs, student details and private source material out of the public repository. See [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) for the separate acceptance records.

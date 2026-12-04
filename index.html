@@ -7,22 +7,30 @@
 </head>
 <body>
   <main>
-    <header><p class="lab">Culinary Science Lab</p><h1>Lemonade scones</h1>
-      <p>How does the amount of kneading affect the dough and baked scone?</p></header>
+    <header class="page-header"><div><p class="lab"><span class="brand-mark" aria-hidden="true">C</span> Culinary Science Lab <span class="lab-number">EXPERIMENT 02</span></p><h1>Lemonade scones<span class="title-dot">.</span></h1>
+      <p class="lede">A little flour. A gentle fold. A question of gluten.</p></div>
+      <div class="lesson-tag"><span>YOUR INVESTIGATION</span><p>How does kneading affect<br>the dough and baked scone?</p></div></header>
     <nav aria-label="Investigation activities">
-      <a href="#learn">Learn</a> <a href="#explore">Explore</a>
-      <a href="#prepare">Prepare</a> <a href="#mystery">Mystery</a>
+      <a href="#learn"><span>01</span> Learn</a> <a href="#explore"><span>02</span> Explore</a>
+      <a href="#prepare"><span>03</span> Prepare</a> <a href="#mystery"><span>04</span> Mystery</a>
     </nav>
     <section id="learn" aria-labelledby="learn-title">
       <h2 id="learn-title">What makes a tender scone?</h2>
-      <p>Hydrated wheat proteins can form a gluten network. Working dough can strengthen that network. Starch does a different job, and chemical raising agents supply gas independently of kneading.</p>
+      <p>Water hydrates the wheat proteins gliadin and glutenin. Working the dough helps develop a gluten network. Starch absorbs water and gelatinises during heating; it does not make gluten. Raising agents supply gas independently of kneading.</p>
       <div id="quick-check"></div>
     </section>
-    <h2 id="explore">Explore kneading</h2>
+    <div class="section-heading"><div><p class="eyebrow">MAKE · OBSERVE · COMPARE</p><h2 id="explore">Your virtual kitchen</h2></div><span class="model-tag">A qualitative learning model</span></div>
+    <div class="kitchen-toolbar" aria-label="Animation settings">
+      <p><span class="status-dot" aria-hidden="true"></span> Lemonade scone investigation</p>
+      <div><label class="motion-setting"><input id="motion-toggle" type="checkbox"> Reduce motion</label><button id="sound-toggle" type="button" aria-pressed="false">Sound off</button></div>
+    </div>
     <div class="workbench">
       <section class="station" aria-label="Kitchen bench">
-        <div id="scene" aria-hidden="true"></div>
+        <div id="scene" aria-hidden="true" data-state="loading"></div>
+        <p id="scene-loading" role="status">Setting out your kitchen…</p>
         <p id="visual-status" hidden>3D is unavailable. The investigation controls are still available.</p>
+        <div class="scene-label" aria-hidden="true"><span>THE WORKBENCH</span><p id="scene-caption">Measure your ingredients, then make a prediction.</p></div>
+        <div class="scene-scale" aria-hidden="true"><span>3½ cups flour</span><span>1 cup cream</span><span>1 cup lemonade</span></div>
       </section>
       <section class="controls" aria-labelledby="step-title">
         <form id="trial">
@@ -39,22 +47,29 @@
             <option>Tougher</option>
           </select>
         </form>
-        <p id="step-number"></p>
+        <div class="step-meter"><p id="step-number"></p><progress id="stage-progress" max="10" value="0" aria-label="Cooking stages completed"></progress></div>
         <h2 id="step-title"></h2>
         <p id="step-detail"></p>
+        <div class="action-feedback"><progress id="action-progress" max="1" value="0" aria-label="Action progress" hidden></progress><p id="action-status" role="status"></p></div>
         <div class="actions"><button id="advance"></button><button id="reveal">Reveal model outcome</button><button id="retry-model" hidden>Try another treatment</button><button id="reset">Reset investigation</button></div>
         <p id="announcement" role="status"></p>
       </section>
     </div>
+    <ol id="stage-list" class="stage-list" aria-label="Cooking sequence"><li data-stage="0">Measure &amp; pour</li><li data-stage="1">Mix</li><li data-stage="2">Press &amp; fold</li><li data-stage="3">Shape &amp; cut</li><li data-stage="4">Bake</li><li data-stage="5">Inspect</li></ol>
+    <section class="science-card" aria-label="Science Vision">
+      <div class="science-heading"><div><p class="eyebrow">LOOK INSIDE THE DOUGH</p><h2>Science Vision</h2></div><button id="science-toggle" type="button" aria-controls="science-panel" aria-expanded="false">Open Science Vision</button></div>
+      <div id="science-panel" hidden><p id="science-description"></p><svg viewBox="0 0 360 120" role="img" aria-label="Conceptual wheat protein network"><g id="science-network"></g></svg><p class="small-note">A simplified illustration of the mechanism. It is not microscopy or a measurement of your batch.</p></div>
+    </section>
     <section id="model" hidden aria-labelledby="model-title">
       <h2 id="model-title">Conceptual gluten network</h2>
       <p id="model-result"></p>
       <svg viewBox="0 0 360 120" aria-hidden="true"><g id="network"></g></svg>
-      <p>Use this illustration to compare relative network development. Record actual height and crumb observations during the practical.</p>
+      <p>Use this illustration to compare relative network development. This is a conceptual model, not microscopy. Record actual height and crumb observations during the practical.</p>
     </section>
     <details>
       <summary>Fair-test conditions</summary>
       <p>Keep the recipe, dough thickness, cutter, oven temperature and baking time the same. Use 3½ cups self-raising flour, 1 cup thickened cream and 1 cup lemonade. Shape the dough to 2.5 cm thick, use a 6 cm cutter and bake at 200 °C fan-forced for 15 minutes.</p>
+      <p>The recipe uses only 3–5 gentle kneads to bring the dough together. The 3, 10 and 20-knead treatments deliberately vary the amount of working for this investigation.</p>
     </details>
     <section aria-labelledby="comparison-title">
       <h2 id="comparison-title">Trial comparison</h2>
@@ -64,6 +79,7 @@
     <section id="prepare" aria-labelledby="prepare-title">
       <h2 id="prepare-title">Prepare for the practical</h2>
       <p>In your exercise book, predict how kneading will affect height and crumb texture. Explain your prediction using gluten and wheat proteins. Confirm what counts as one knead with your teacher.</p>
+      <p><strong>Build a hypothesis:</strong> If I change the number of kneads, then I predict … because …. Name the variable you change, the outcomes you observe and the conditions you keep constant.</p>
       <div id="variable-checks"></div>
       <form id="control-check">
         <fieldset><legend>Select at least five conditions to keep constant</legend>
@@ -81,6 +97,7 @@
       </form>
       <h3>Practical observation sheet</h3>
       <p>Bring your hypothesis, predictions, variables, recipe review and blank table. Use the table for observations made during the practical.</p>
+      <p><strong>Lesson 5:</strong> bring your exercise book to the kitchen practical; iPads are not used in the kitchen. <strong>Lesson 6:</strong> analyse the evidence and evaluate your hypothesis.</p>
       <p>Use the same dough mass, recipe, shaping thickness, cutter, oven conditions and height measurement method for each treatment.</p>
       <table id="observations"><thead><tr><th scope="col">Kneads</th><th scope="col">Dough</th><th scope="col">Height (mm)</th><th scope="col">Appearance</th><th scope="col">Crumb</th><th scope="col">Other factors</th></tr></thead><tbody></tbody></table>
       <button id="print-guide">Print preparation guide</button>
@@ -91,6 +108,7 @@
       <div id="case-stage"></div>
       <button id="restart-case">Restart mystery</button>
     </section>
+    <footer><span>CULINARY SCIENCE LAB · 02</span><p>Predict here. Gather evidence in the practical.</p></footer>
   </main>
   <script type="module" src="/src/main.js"></script>
 </body>

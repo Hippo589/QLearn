@@ -86,7 +86,7 @@ test('the controls work at mobile width when WebGL is unavailable', async ({ bro
 });
 
 test('animates a full batch and prevents overlapping actions', async ({ page }, info) => {
-  test.setTimeout(60000);
+  test.setTimeout(120000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('./');
   const canvas = page.locator('canvas');
@@ -107,32 +107,38 @@ test('animates a full batch and prevents overlapping actions', async ({ page }, 
   });
   await page.getByLabel('Predict the crumb texture').selectOption('Tender');
   const advance = page.getByRole('button', { name: 'Add flour' });
-  await advance.click();
-  await expect(advance).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Reset investigation' })).toBeDisabled();
+  // Inspect the lock in the same browser task as input. Recording/trace capture
+  // can delay the next automation command until after a short clip has ended.
+  const lock = await advance.evaluate((button) => {
+    button.click();
+    return { action: button.disabled, reset: document.querySelector('#reset').disabled };
+  });
+  expect(lock).toEqual({ action: true, reset: true });
   // Sample after grains are falling from the measuring cup.
-  await page.waitForTimeout(415);
+  await page.waitForFunction(() => document.querySelector('#action-progress').value >= 0.42);
   await canvas.screenshot({ path: info.outputPath('flour-in-motion.png') });
   await expect(page.getByRole('button', { name: 'Add cream' })).toBeEnabled();
   await expect(page.getByRole('heading', { name: 'Flour', exact: true })).toBeVisible();
-  for (const [action, next, frame, time] of [
-    ['Add cream', 'Add lemonade', 'cream-in-motion', 430],
-    ['Add lemonade', 'Mix', 'lemonade-in-motion', 330],
-    ['Mix', 'Transfer dough', 'mix-in-motion', 480],
-    ['Transfer dough', 'Knead once', 'transfer-in-motion', 480],
-    ['Knead once', 'Knead once', 'press-in-motion', 380],
+  for (const [action, next, frame, fraction] of [
+    ['Add cream', 'Add lemonade', 'cream-in-motion', 0.45],
+    ['Add lemonade', 'Mix', 'lemonade-in-motion', 0.46],
+    ['Mix', 'Transfer dough', 'mix-in-motion', 0.46],
+    ['Transfer dough', 'Knead once', 'transfer-in-motion', 0.48],
+    ['Knead once', 'Knead once', 'press-in-motion', 0.36],
     ['Knead once', 'Knead once'],
     ['Knead once', 'Shape dough'],
-    ['Shape dough', 'Cut rounds', 'shaping-in-motion', 280],
-    ['Cut rounds', 'Bake batch', 'cutting-in-motion', 1050],
-    ['Bake batch', 'Record trial', 'oven-in-motion', 965],
+    ['Shape dough', 'Cut rounds', 'shaping-in-motion', 0.42],
+    ['Cut rounds', 'Bake batch', 'cutting-in-motion', 0.49],
+    ['Bake batch', 'Record trial', 'oven-in-motion', 0.50],
   ]) {
     const button = page.getByRole('button', { name: action, exact: true });
-    await button.click();
-    await expect(button).toBeDisabled();
+    expect(await button.evaluate((element) => {
+      element.click();
+      return element.disabled;
+    })).toBe(true);
     if (frame) {
       // Sample the clip for visual review. Functional assertions do not depend on frame timing.
-      await page.waitForTimeout(time);
+      await page.waitForFunction((value) => document.querySelector('#action-progress').value >= value, fraction);
       await canvas.screenshot({ path: info.outputPath(frame + '.png') });
     }
     await expect(page.getByRole('button', { name: next, exact: true })).toBeEnabled();
@@ -147,7 +153,7 @@ test('checks practical variables, controls, print and the seven mystery decision
   await page.goto('./');
   const quickCheck = page.locator('#quick-check');
   await quickCheck.getByRole('button', { name: 'Starch forms gluten.' }).click();
-  await expect(quickCheck.getByRole('status')).toHaveText('Try again.');
+  await expect(quickCheck.getByRole('status')).toContainText('Try again.');
   await quickCheck.getByRole('button', { name: 'Hydration and working can develop gluten.' }).click();
   await expect(quickCheck.getByRole('status')).toContainText('Correct.');
 
@@ -168,6 +174,7 @@ test('checks practical variables, controls, print and the seven mystery decision
   await page.getByRole('button', { name: 'Print preparation guide' }).click();
   expect(await page.evaluate(() => window.guidePrinted)).toBe(true);
   await expect(page.locator('#observations tbody tr')).toHaveCount(3);
+  await expect(page.locator('#observations tbody td:not(:first-child)')).toHaveText(Array(15).fill(''));
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('#observations')).toBeVisible();
   await expect(page.locator('#learn')).toBeHidden();
@@ -178,6 +185,14 @@ test('checks practical variables, controls, print and the seven mystery decision
   await stages.first().getByRole('button').nth(1).click();
   await expect(stages).toHaveCount(1);
   for (const [stage, answer] of [0, 1, 0, 1, 1, 0, 1].entries()) {
+    if (stage === 3) {
+      await expect(page.locator('[data-evidence-stage="3"]')).toContainText('(42 + 44 + 43) ÷ 3 = 43 mm');
+      await expect(page.locator('[data-evidence-stage="3"]')).toContainText('single reading');
+    }
+    if (stage === 5) {
+      await expect(page.locator('[data-evidence-stage="5"] tbody tr')).toHaveCount(3);
+      await expect(page.locator('[data-evidence-stage="5"]')).toContainText('invented observations');
+    }
     await stages.nth(stage).getByRole('button').nth(answer).click();
   }
   await expect(page.locator('#case-progress')).toContainText('Case complete');

@@ -4,3 +4,7 @@ test-results/
 playwright-report/
 *.blend1
 /debug.log
+/release/
+/verification/
+__pycache__/
+*.pyc

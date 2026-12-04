@@ -1,0 +1,47 @@
+{
+  "scope": "Website and launcher verification, before review-only commits; archive name and provenance can change while the website hashes remain fixed.",
+  "integrity": {
+    "integrity": "passed",
+    "payload_files_verified": 27,
+    "website_files_verified": 19,
+    "website_matches_measured_build": true,
+    "website_files_sha256": "3f0109f935f2ffb39e35b0663f2efaa69b0079c9c99edddfc4fdd15f15233e1a"
+  },
+  "browser": {
+    "test": "extracted archive, bundled Node server",
+    "result": "passed",
+    "resources": [
+      {
+        "extension": ".html",
+        "status": 200,
+        "bytes": 9333
+      },
+      {
+        "extension": ".js",
+        "status": 200,
+        "bytes": 661859
+      },
+      {
+        "extension": ".css",
+        "status": 200,
+        "bytes": 12372
+      },
+      {
+        "extension": ".glb",
+        "status": 200,
+        "bytes": 171156
+      },
+      {
+        "extension": ".md",
+        "status": 200,
+        "bytes": 1187
+      }
+    ],
+    "actionsCompleted": 12,
+    "recordedTrials": 1,
+    "reset": true,
+    "pageErrors": [],
+    "failedRequests": [],
+    "externalRequests": []
+  }
+}

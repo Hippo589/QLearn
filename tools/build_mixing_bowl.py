@@ -23,7 +23,8 @@ profile = [
     (0.102, 0.050), (0.090, 0.038), (0.077, 0.027), (0.063, 0.019),
     (0.052, 0.014), (0.047, 0.013), (0.0, 0.013),
 ]
-segments = 160
+low_poly = "low-poly" in sys.argv
+segments = 24 if low_poly else 160
 vertices = []
 faces = []
 rings = []
@@ -71,16 +72,19 @@ if glass:
     surface.inputs["IOR"].default_value = 1.45
     surface.inputs["Transmission Weight"].default_value = 0.91
     rim = bpy.data.materials.new("Deep blue glass edge")
+    rim.use_nodes = True
     rim_shader = rim.node_tree.nodes.get("Principled BSDF")
     rim_shader.inputs["Base Color"].default_value = (0.014, 0.070, 0.115, 1)
     rim_shader.inputs["Roughness"].default_value = 0.26
     bowl.data.materials.append(rim)
 
 for face in mesh.polygons:
-    face.use_smooth = True
+    face.use_smooth = not low_poly
     if glass and 15 <= face.index // segments <= 17:
         face.material_index = 1
 
 filename = "glass-mixing-bowl.glb" if glass else "stainless-mixing-bowl.glb"
+if low_poly:
+    filename = "low-poly-bowl.glb"
 output = Path.cwd() / "public" / "assets" / filename
 bpy.ops.export_scene.gltf(filepath=str(output), export_format="GLB")

@@ -14,25 +14,34 @@ test('milk bottle pours into the bowl, then resets without external assets', asy
   const pour = page.getByRole('button', { name: 'Pour milk' });
   const reset = page.getByRole('button', { name: 'Reset', exact: true });
   const canvas = page.locator('canvas');
+  // Page clipping avoids locator scroll/stability animation-frame waits while
+  // the application clock is paused for a deterministic pose capture.
+  const capture = async (path) => page.screenshot({ clip: await canvas.boundingBox(), ...(path ? { path } : {}) });
   await expect(pour).toBeEnabled();
-  const rest = await canvas.screenshot({ path: info.outputPath('milk-bottle.png') });
+  const rest = await capture(info.outputPath('milk-bottle.png'));
+  // Freeze the test clock between poses. Screenshot latency must not decide
+  // which pose is compared; normal-speed scone motion is recorded separately.
+  await page.clock.install();
+  await page.clock.pauseAt(new Date());
   await pour.click();
   await expect(pour).toBeDisabled();
   // Capture the middle of the clip for visual review.
-  await page.waitForTimeout(1400);
-  const pouring = await canvas.screenshot({ path: info.outputPath('milk-pouring.png') });
+  // Jump to the pose instead of queuing every intermediate software-GPU frame.
+  await page.clock.fastForward(1400);
+  const pouring = await capture(info.outputPath('milk-pouring.png'));
+  await page.clock.fastForward(1600);
   await expect(page.getByRole('status')).toContainText('Pour complete');
-  const settled = await canvas.screenshot({ path: info.outputPath('milk-settled.png') });
+  const settled = await capture(info.outputPath('milk-settled.png'));
   expect(pouring.equals(settled)).toBe(false);
   expect(rest.equals(settled)).toBe(false);
 
   await reset.click();
   await expect(pour).toBeEnabled();
-  expect((await canvas.screenshot()).equals(rest)).toBe(true);
+  expect((await capture()).equals(rest)).toBe(true);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await pour.press('Enter');
   await expect(page.getByRole('status')).toContainText('Pour complete');
-  expect((await canvas.screenshot()).equals(settled)).toBe(true);
+  expect((await capture()).equals(settled)).toBe(true);
   expect(errors).toEqual([]);
   expect(requests).toEqual([]);
 });

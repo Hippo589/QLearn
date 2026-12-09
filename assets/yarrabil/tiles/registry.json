@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "tile_size": 128,
+  "assets": [
+    {
+      "id": "grass",
+      "label": "Healthy grass",
+      "role": "base",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "xy",
+      "alpha": false,
+      "layer": 0,
+      "svg": "grass.svg",
+      "png": "grass.png"
+    },
+    {
+      "id": "worn-grass",
+      "label": "Worn grass",
+      "role": "base",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "xy",
+      "alpha": false,
+      "layer": 0,
+      "svg": "worn-grass.svg",
+      "png": "worn-grass.png"
+    },
+    {
+      "id": "dry-grass",
+      "label": "Dry grass",
+      "role": "base",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "xy",
+      "alpha": false,
+      "layer": 0,
+      "svg": "dry-grass.svg",
+      "png": "dry-grass.png"
+    },
+    {
+      "id": "bare-soil",
+      "label": "Bare soil",
+      "role": "base",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "xy",
+      "alpha": false,
+      "layer": 0,
+      "svg": "bare-soil.svg",
+      "png": "bare-soil.png"
+    },
+    {
+      "id": "moist-soil",
+      "label": "Moist soil",
+      "role": "base",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "xy",
+      "alpha": false,
+      "layer": 0,
+      "svg": "moist-soil.svg",
+      "png": "moist-soil.png"
+    },
+    {
+      "id": "leaf-mulch",
+      "label": "Mulch and leaf litter",
+      "role": "base",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "xy",
+      "alpha": false,
+      "layer": 0,
+      "svg": "leaf-mulch.svg",
+      "png": "leaf-mulch.png"
+    },
+    {
+      "id": "gravel-path",
+      "label": "Gravel path",
+      "role": "base",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "xy",
+      "alpha": false,
+      "layer": 0,
+      "svg": "gravel-path.svg",
+      "png": "gravel-path.png"
+    },
+    {
+      "id": "pond-water",
+      "label": "Pond water",
+      "role": "base",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "xy",
+      "alpha": false,
+      "layer": 0,
+      "svg": "pond-water.svg",
+      "png": "pond-water.png"
+    },
+    {
+      "id": "shoreline-north",
+      "label": "Shoreline with water north",
+      "role": "overlay",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "east-west",
+      "alpha": true,
+      "layer": 10,
+      "svg": "shoreline-north.svg",
+      "png": "shoreline-north.png",
+      "edge_semantics": {
+        "north": "pond-water",
+        "south": "underlying terrain",
+        "west": "shoreline-north",
+        "east": "shoreline-north",
+        "rotation": 90
+      }
+    },
+    {
+      "id": "swale-dry-ew",
+      "label": "Dry contour swale",
+      "role": "overlay",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "east-west",
+      "alpha": true,
+      "layer": 10,
+      "svg": "swale-dry-ew.svg",
+      "png": "swale-dry-ew.png",
+      "edge_semantics": {
+        "north": "underlying sloped terrain",
+        "south": "underlying berm terrain",
+        "west": "swale-dry-ew",
+        "east": "swale-dry-ew",
+        "rotation": 90
+      }
+    },
+    {
+      "id": "swale-wet-ew",
+      "label": "Water-filled contour swale",
+      "role": "overlay",
+      "dimensions": [
+        128,
+        128
+      ],
+      "repeat": "east-west",
+      "alpha": true,
+      "layer": 10,
+      "svg": "swale-wet-ew.svg",
+      "png": "swale-wet-ew.png",
+      "edge_semantics": {
+        "north": "underlying sloped terrain",
+        "south": "underlying berm terrain",
+        "west": "swale-wet-ew",
+        "east": "swale-wet-ew",
+        "rotation": 90
+      }
+    }
+  ]
+}

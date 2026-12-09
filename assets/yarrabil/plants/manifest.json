@@ -1,0 +1,181 @@
+{
+  "coordinateSystem": "+Y up, right handed, metres (project nominal)",
+  "placement": "ground-plane pivot at origin; sprites are centred and independently framed",
+  "notes": "Original procedural assets. Static meshes; swap growth stage by id. Vegetable fruit is illustrative. No bundled rig or animation.",
+  "assets": [
+    {
+      "id": "pumpkin_sprout",
+      "label": "Pumpkin sprout",
+      "stage": "sprout",
+      "model": "pumpkin_sprout.glb",
+      "sprite": "pumpkin_sprout.svg",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "svgAnchor": [
+        128,
+        128
+      ],
+      "bounds": {
+        "min": [
+          -0.155089,
+          0.0,
+          -0.086048
+        ],
+        "max": [
+          0.154637,
+          0.20704,
+          0.116412
+        ]
+      },
+      "triangles": 50
+    },
+    {
+      "id": "pumpkin_leafy",
+      "label": "Leafy pumpkin vine",
+      "stage": "leafy",
+      "model": "pumpkin_leafy.glb",
+      "sprite": "pumpkin_leafy.svg",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "svgAnchor": [
+        128,
+        128
+      ],
+      "bounds": {
+        "min": [
+          -0.658531,
+          0.0,
+          -0.647144
+        ],
+        "max": [
+          0.587496,
+          0.326392,
+          0.714344
+        ]
+      },
+      "triangles": 170
+    },
+    {
+      "id": "pumpkin_mature",
+      "label": "Mature pumpkin vine with fruit",
+      "stage": "mature",
+      "model": "pumpkin_mature.glb",
+      "sprite": "pumpkin_mature.svg",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "svgAnchor": [
+        128,
+        128
+      ],
+      "bounds": {
+        "min": [
+          -0.658531,
+          0.0,
+          -0.647144
+        ],
+        "max": [
+          0.587496,
+          0.404168,
+          0.714344
+        ]
+      },
+      "triangles": 458
+    },
+    {
+      "id": "lettuce_mature",
+      "label": "Lettuce rosette",
+      "stage": "mature",
+      "model": "lettuce_mature.glb",
+      "sprite": "lettuce_mature.svg",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "svgAnchor": [
+        128,
+        128
+      ],
+      "bounds": {
+        "min": [
+          -0.28831,
+          0.0,
+          -0.311977
+        ],
+        "max": [
+          0.32,
+          0.3374,
+          0.311977
+        ]
+      },
+      "triangles": 180
+    },
+    {
+      "id": "flowering_groundcover",
+      "label": "Flowering groundcover",
+      "stage": "flowering",
+      "model": "flowering_groundcover.glb",
+      "sprite": "flowering_groundcover.svg",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "svgAnchor": [
+        128,
+        128
+      ],
+      "bounds": {
+        "min": [
+          -0.459394,
+          0.0,
+          -0.382486
+        ],
+        "max": [
+          0.435849,
+          0.198632,
+          0.384357
+        ]
+      },
+      "triangles": 592
+    },
+    {
+      "id": "productive_tree",
+      "label": "Productive tree with golden fruit",
+      "stage": "fruiting",
+      "model": "productive_tree.glb",
+      "sprite": "productive_tree.svg",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "svgAnchor": [
+        128,
+        128
+      ],
+      "bounds": {
+        "min": [
+          -1.408537,
+          0.0,
+          -1.23755
+        ],
+        "max": [
+          1.23,
+          3.315404,
+          1.03907
+        ]
+      },
+      "triangles": 712
+    }
+  ]
+}

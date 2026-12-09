@@ -1,0 +1,48 @@
+{
+  "coordinateSystem": "Y up, +Z forward, ground pivot at origin; bee can be raised by scene animation",
+  "sprite": "128 \u00d7 128 transparent SVG; forward points to top",
+  "assets": {
+    "hen": {
+      "triangles": 498,
+      "min": [
+        -0.128,
+        0.0,
+        -0.2233
+      ],
+      "max": [
+        0.128,
+        0.404,
+        0.224
+      ],
+      "bytes": 42768
+    },
+    "duck": {
+      "triangles": 492,
+      "min": [
+        -0.1311,
+        0.0,
+        -0.2239
+      ],
+      "max": [
+        0.1311,
+        0.347,
+        0.232
+      ],
+      "bytes": 42276
+    },
+    "bee": {
+      "triangles": 372,
+      "min": [
+        -0.0844,
+        0.0,
+        -0.087
+      ],
+      "max": [
+        0.0844,
+        0.074,
+        0.078
+      ],
+      "bytes": 32168
+    }
+  }
+}
